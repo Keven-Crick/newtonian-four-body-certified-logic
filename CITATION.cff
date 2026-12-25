@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this manuscript or its certified parameters, please cite it as below."
+type: article
+title: "Rigorously Certified Logic, Storage, SWAP, and NOR-Driven Binary-Exchange Writes in Equal-Mass Newtonian Four-Body Dynamics"
+version: 1.0.0
+date-released: 2026-12-25
+doi: "10.5281/zenodo.25632102"
+license: Apache-2.0
+authors:
+  - family-names: Crick
+    given-names: Keven
+    orcid: "https://orcid.org/0009-0005-1705-5205"
+    email: "kevencrick@icloud.com"
+    affiliation: "Independent Researcher"
+keywords:
+  - celestial mechanics
+  - Newtonian N-body problem
+  - validated ODE integration
+  - interval arithmetic
+  - binary-single exchange
+  - reversible computation
+  - gravitational logic
+  - Lean 4

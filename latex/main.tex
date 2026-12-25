@@ -1,0 +1,849 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.88in,headheight=14pt,headsep=10pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[
+  hidelinks,
+  pdftitle={Rigorously Certified Logic, Storage, SWAP, and NOR-Driven Binary-Exchange Writes in Equal-Mass Newtonian Four-Body Dynamics},
+  pdfauthor={Keven Crick},
+  pdfsubject={Celestial mechanics, Newtonian N-body problem, validated ODE integration, reversible computation, Lean 4},
+  pdfkeywords={Newtonian N-body problem, interval arithmetic, Taylor models, zonotopes, binary-single exchange, reversible logic, SWAP, NOR gate, Lean 4}
+]{hyperref}
+
+% Layout hygiene (matches shared manuscript template)
+\emergencystretch=3em
+\setlength{\parskip}{0pt}
+\raggedbottom
+\makeatletter
+\def\fps@table{htbp}
+\def\fps@figure{htbp}
+\makeatother
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.80}
+\setlength{\bibsep}{1.5pt plus 0.3pt}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{M}{>{\raggedright\arraybackslash}p{5.45cm}}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{11pt plus 2pt minus 2pt}{4.5pt plus 1pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{8pt plus 1.5pt minus 1pt}{3.5pt plus 0.5pt}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{Certified Logic, Storage, SWAP, and NOR-Driven Writes in Newtonian Dynamics}}
+\fancyhead[R]{\footnotesize Keven Crick}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\providecommand{\doi}[1]{}
+\renewcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\XOR}{\oplus}
+\newcommand{\NOR}{\mathrm{NOR}}
+\DeclareMathOperator{\sgn}{sgn}
+
+\begin{document}
+
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Rigorously Certified Logic, Storage, \code{SWAP}, and \code{NOR}-Driven\par}
+\vspace{3pt}
+{\LARGE\bfseries Binary-Exchange Writes in Equal-Mass Newtonian Four-Body Dynamics\par}
+\vspace{10pt}
+{\large Keven Crick\par}
+\vspace{3pt}
+{\small Independent Researcher \quad\textperiodcentered\quad \href{mailto:kevencrick@icloud.com}{kevencrick@icloud.com} \quad\textperiodcentered\quad ORCID \href{https://orcid.org/0009-0005-1705-5205}{0009-0005-1705-5205}\par}
+\vspace{3pt}
+{\small Version 1.0.0 \quad\textperiodcentered\quad December 25, 2026 \quad\textperiodcentered\quad DOI \doi{10.5281/zenodo.25632102} \quad\textperiodcentered\quad Concept DOI \doi{10.5281/zenodo.25632101}\par}
+\end{center}
+\vspace{4pt}
+
+\begin{abstract}
+\noindent
+We construct and rigorously certify six finite-radius dynamical primitives for digital logic, storage, reversible state exchange, and gate-driven writing in the classical Newtonian $N$-body problem ($G=1$, $N\in\{3,4,5\}$) without hard-wall collisions, external potentials, or phase-space contraction. Each construction is verified over an explicit $6N$-dimensional $\ell_\infty$ ball of initial conditions by a zero-dependency outward-rounded interval-ODE prover using $128$-bit fixed-point arithmetic, order-$20$ Taylor series with complex time-disc Cauchy remainders, and zonotope mean-value propagation, reproduced bit-identically on both \code{x86\_64} and \code{aarch64} processors across $114$ fail-closed single-fault negative controls. Specifically, we certify: (1) a four-body equal-mass two-bit ripple-carry adder computing $(a_1a_0)+(b_1b_0)=c_2s_1s_0$ across all $16$ inputs ($48/48$ bits) on $24$-dimensional balls of radius $2^{-16}$; (2) a five-body causal controlled storage cell using a unit-mass binary pair and three mass-$2^{-14}$ probes across all $8$ read/flip histories on $30$-dimensional balls of radius $2^{-30}$; (3) an autonomous controller-free three-body equal-mass binary-exchange write across all $4$ $(\text{old},\text{new})$ histories at radius $2^{-25}$; (4) an all-future-time ($t\ge 107/8$) orbital $\text{old}\XOR\text{new}$ readout of the same exchange at radius $2^{-26}$ via an analytic slow-drift lemma whose ordered-field algebra and bootstrap closure ($242$ public theorems, $20/20$ mutants rejected) are mechanized in pure-\code{Init} Lean~4.37.0 with five real-analysis/ODE hypotheses isolated explicitly; (5) an all-future-time ($t\ge 14$) encoding-preserving reversible \code{SWAP} $(\text{old},\text{new})\mapsto(\text{new},\text{old})$ between a bound pair and a flying body at radius $2^{-26}$ that is not forced by angular-momentum conservation; and (6) a controller-free four-body equal-mass \code{NOR} gate at $t=11/4$ whose carrier body autonomously writes $\NOR(a,b)$ into a bound pair by $t=19$ across all $8$ $(a,b,\text{old})$ cases at radius $2^{-28}$. A companion remark records multi-alphabet three-body symbolic-orbit storage of an $88$-bit ASCII string over $\{2,3,4\}$, $\{2,\dots,9\}$, and $\{2,\dots,25\}$ with certified balls up to $2^{-193}$. Relative to the asymptotic PSPACE-hardness construction of Doron-Arad and Mossel~\cite{DoronAradMossel2026} (planar three-body exact rational inputs), these results provide concrete equal-mass open-ball trajectories and autonomous binary-exchange writes while preserving strict scope boundaries: trajectories are phase-tuned and single-use, \code{NOR} outputs are unstandardized, mass perturbations are excluded, and general arbitrary-depth circuit composability is not established.
+\end{abstract}
+
+\section{Introduction, prior art, and summary of certified results}\label{sec:intro}
+
+Can conservative Newtonian point-mass gravitation perform not only isolated logical deflections, but also multi-bit carry propagation, repeated causal readout, controller-free overwriting of a stored bit, encoding-preserving reversible state exchange, and an uninterrupted sequence in which one gravitational logic gate drives an autonomous write into a bound pair---all rigorously certified over open balls of initial conditions? Classical conservative computation models, beginning with the billiard-ball computer of Fredkin and Toffoli~\cite{FredkinToffoli1982}, the reversible Turing architecture of Bennett~\cite{Bennett1973}, and Landauer's state-counting principle~\cite{Landauer1961}, rely on hard elastic walls or idealized piecewise maps~\cite{Moore1990,SinhaDitto1998,Tao2017}. Pure Newtonian gravity lacks hard boundaries, exhibits long-range $r^{-2}$ coupling among all bodies simultaneously, preserves Liouville volume, and is locally hyperbolic near close encounters. Because floating-point integration of chaotic few-body scattering can easily hallucinate trajectories or fit brittle lookup tables, establishing physical computation in $N$-body dynamics requires validated enclosures over genuine $6N$-dimensional neighborhoods together with structural anti-lookup controls.
+
+\subsection{Relation to prior work}\label{sec:prior_art}
+
+Our work is framed explicitly as \emph{Rediscovery + Extension} (with original certified trajectories and autonomous write/swap/gate-write constructions) built on four well-established literatures that must be credited directly:
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Computational hardness and physical logic in $N$-body dynamics.} The closest prior work is Doron-Arad and Mossel~\cite{DoronAradMossel2026} (\code{arXiv:2612.22767}, December 2026), who establish asymptotic PSPACE-hardness of the planar three-body problem (with formalization in Lean) using mutual deflections and exact rational inputs. Earlier conceptual and complexity-theoretic studies include Svozil~\cite{Svozil2007} on $n$-body computational encodings, Reif and Tate~\cite{ReifTate1993} on $N$-body simulation complexity, Fredkin and Toffoli~\cite{FredkinToffoli1982} on collision-based conservative logic, Moore~\cite{Moore1990} on undecidability in smooth maps, Sinha and Ditto~\cite{SinhaDitto1998} on threshold logic in nonlinear dynamics, and Tao~\cite{Tao2017} on potential-well universality. Whereas Doron-Arad and Mossel~\cite{DoronAradMossel2026} address asymptotic complexity with exact rational initial states, our contribution provides \emph{concrete, equal-mass ($m=1$, $G=1$), finite-radius open-ball ($2^{-30}$ to $2^{-16}$) trajectories} certified bit-identically across two processor ISAs, incorporating controller-free binary-exchange writes, all-future-time \code{XOR} readout, encoding-preserving \code{SWAP}, and a four-body \code{NOR}-into-write motion.
+  \item \textbf{Reversibility, erasure, and noise bounds.} Landauer~\cite{Landauer1961} and Bennett~\cite{Bennett1973} dictate why a Hamiltonian system cannot erase a stored bit without exporting information into departing degrees of freedom, while Aharonov, Ben-Or, Impagliazzo, and Nisan~\cite{Aharonov1996} bound noisy reversible circuits without fresh ancillas. In our constructions, fresh probes or incoming carrier bodies supply the unentangled input degrees of freedom, and escaping bodies carry away the old state.
+  \item \textbf{Astrophysical binary--single exchange and permanent escape.} Binary--single exchange encounters are classical in stellar dynamics: Heggie~\cite{Heggie1975}, Fullerton and Hills~\cite{FullertonHills1982}, Hut and Bahcall~\cite{HutBahcall1983}, Hut~\cite{Hut1983} (showing that exchange outcomes fill open regions of phase space), Sigurdsson and Phinney~\cite{SigurdssonPhinney1993}, and Heggie, Hut, and McMillan~\cite{HeggieHutMcMillan1996}. Sufficient analytic criteria for permanent hyperbolic--elliptic escape go back to Standish~\cite{Standish1971} and Marchal~\cite{Marchal1974}. Our slow-drift lemma (Lemma~\ref{lem:drift}) adapts this permanent-escape strategy to produce explicit uniform all-time drift ceilings on pair energy $E$, angular momentum $L$, and eccentricity $e$, and pairs them with a pure-\code{Init} Lean~4.37.0 algebraic companion.
+  \item \textbf{Validated ODE integration and symbolic dynamics.} Our interval prover builds on validated Taylor integration~\cite{Nedialkov1999} and zonotope reachability~\cite{Girard2005}. Our companion multi-alphabet symbolic-orbit storage (Section~\ref{sec:alphabets}) rests on the classical Sitnikov--Alekseev--Moser symbolic dynamics~\cite{Alekseev1981,Moser2001}, precision-growth bounds~\cite{VasilievPavlov2017}, and the Moran--Bowen--McMillan pressure equation~\cite{Moran1946,Bowen1979,McMillan1956}.
+\end{enumerate}
+
+\subsection{Summary of certified constructions}\label{sec:summary}
+
+Table~\ref{tab:overview} summarizes all six dual-ISA interval-certified dynamical primitives alongside the companion multi-alphabet symbolic-orbit suite, and Figure~\ref{fig:taxonomy} illustrates the architectural progression from combinational scattering to autonomous gate-driven writing. Every numerical bound in this paper is drawn directly from sealed, bit-identical \code{x86\_64} and \code{aarch64} verification receipts (or from the single-ISA zero-shared-code checker for Section~\ref{sec:alphabets}), with floating-point ablations explicitly separated from certified theorems throughout.
+
+\begin{table}[htbp]
+\centering
+\caption{Master summary of certified Newtonian gravitational computation and storage constructions ($G=1$). All six core primitives use the same fixed-point $2^{128}$ order-$20$ interval-ODE prover and agree bit-identically across \code{x86\_64} and \code{aarch64}. The companion multi-alphabet symbolic-orbit suite (Section~\ref{sec:alphabets}) is certified on \code{x86\_64} via a zero-shared-code independent checker.}
+\label{tab:overview}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{P{2.75cm} c c c c P{2.25cm} c Y}
+\toprule
+\textbf{Primitive} & $N$ & \textbf{Dim} & \textbf{Cases} & \textbf{Ball} $r$ & \textbf{Time horizon} & \textbf{NCs} & \textbf{Core certified guarantee} \\
+\midrule
+Two-bit ripple-carry adder (Sec.~\ref{sec:adder}) & $4$ & $24$ & $16$ & $2^{-16}$ & $19603/512 \pm 2^{-10}$ & $16/16$ & $c_2s_1s_0 = a_1a_0+b_1b_0$ ($48/48$ bits); min margin $1.906$; dual-ISA \\
+Causal controlled storage (Sec.~\ref{sec:storage}) & $5$ & $30$ & $8$ & $2^{-30}$ & $t\in\{11,\frac{159}{8},\frac{63}{2}\}\pm 2^{-10}$ & $14/14^{\dagger}$ & $3$ light-probe reads ($m=2^{-14}$) + $2$ causal external kicks; dual-ISA \\
+Autonomous exchange write (Sec.~\ref{sec:write}) & $3$ & $18$ & $4$ & $2^{-25}$ & $107/8 \pm 2^{-10}$ & $20/20$ & Controller-free write of $\text{new}$ into bound pair; dual-ISA \\
+All-$t$ \code{XOR} orbital readout (Sec.~\ref{sec:xor}) & $3$ & $18$ & $4$ & $2^{-26}$ & $\forall\, t \ge 107/8$ & $15/15$ & Permanent $e$ and $\abs{L_z}$ separation of $\text{old}\XOR\text{new}$; Lean algebra; dual-ISA \\
+Encoding-preserving \code{SWAP} (Sec.~\ref{sec:swap}) & $3$ & $18$ & $4$ & $2^{-26}$ & $\forall\, t \ge 14$ & $20/20$ & $(\text{old},\text{new})\mapsto(\text{new},\text{old})$ in $(\sgn L_z, \sgn M_z)$; dual-ISA \\
+\code{NOR} gate driving write (Sec.~\ref{sec:gatewrite}) & $4$ & $24$ & $8$ & $2^{-28}$ & $t=\frac{11}{4}$; $19\pm 2^{-10}$ & $29/29$ & $\NOR(a,b)$ on $P$ at $\frac{11}{4}$ writes pair by $19$ (finite-$t$ unbound); dual-ISA \\
+\midrule
+Multi-alphabet ASCII orbits (Sec.~\ref{sec:alphabets}) & $3$ & $12$ & $3$ & $2^{-301}$ to $2^{-193}$ & $t\in[401,535]$ & $42/42$ & $88$-bit \texttt{HELLO WORLD} over $\{2..4\}$, $\{2..9\}$, $\{2..25\}$; \code{x86\_64} indep.\ check \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+\raggedright\scriptsize
+$^{\dagger}$Controlled storage also discloses one transparent \emph{no-verdict} test (quarter-strength flip: $3$ runs terminate with \code{bodies\_may\_collide} from enclosure growth near $r\approx 0.14$; Section~\ref{sec:storage}).
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=7mm and 4mm,
+  box/.style={
+    draw=black!75, rounded corners=2.5pt, line width=0.65pt,
+    fill=blue!4, text width=3.85cm, align=center,
+    font=\scriptsize, inner sep=4.5pt, minimum height=1.55cm
+  },
+  boxg/.style={
+    draw=black!75, rounded corners=2.5pt, line width=0.65pt,
+    fill=teal!6, text width=3.85cm, align=center,
+    font=\scriptsize, inner sep=4.5pt, minimum height=1.55cm
+  },
+  boxo/.style={
+    draw=black!75, rounded corners=2.5pt, line width=0.65pt,
+    fill=orange!7, text width=3.85cm, align=center,
+    font=\scriptsize, inner sep=4.5pt, minimum height=1.55cm
+  },
+  arr/.style={-{Stealth[length=2.3mm,width=1.6mm]}, line width=0.7pt, draw=black!75}
+]
+  \node[box] (adder) {
+    \textbf{1. Two-Bit Adder (Sec.~\ref{sec:adder})}\\
+    $N=4$ unit masses, $r=2^{-16}$\\
+    Two-stage carry $(P,Q_1)\Vert(Q_2,Q_3)\to(P,Q_2)$\\
+    Combinational, $16/16$ inputs
+  };
+  \node[box, right=of adder] (stor) {
+    \textbf{2. Causal Storage (Sec.~\ref{sec:storage})}\\
+    $N=5$ ($2$ unit + $3$ probes $2^{-14}$)\\
+    $r=2^{-30}$, $3$ reads + $2$ kicks\\
+    External controller required
+  };
+  \node[boxg, right=of stor] (write) {
+    \textbf{3. Autonomous Write (Sec.~\ref{sec:write})}\\
+    $N=3$ unit masses, $r=2^{-25}$\\
+    Binary exchange at $t=107/8$\\
+    Zero controller, $4/4$ histories
+  };
+
+  \node[boxg, below=9.5mm of adder] (xor) {
+    \textbf{4. All-$t$ \code{XOR} + Lean (Sec.~\ref{sec:xor})}\\
+    $N=3$, $r=2^{-26}$, $\forall t\ge 107/8$\\
+    Drift lemma + $242$ Lean thms\\
+    $(e,\abs{L_z})$ encodes $\text{old}\XOR\text{new}$
+  };
+  \node[boxg, right=of xor] (swap) {
+    \textbf{5. Reversible \code{SWAP} (Sec.~\ref{sec:swap})}\\
+    $N=3$, $r=2^{-26}$, $\forall t\ge 14$\\
+    Identical I/O encoding $(\sgn L_z,\sgn M_z)$\\
+    Not forced by $L_{\text{tot}}$ conservation
+  };
+  \node[boxo, right=of swap] (gw) {
+    \textbf{6. \code{NOR} $\to$ Write (Sec.~\ref{sec:gatewrite})}\\
+    $N=4$ unit masses, $r=2^{-28}$\\
+    Gate $t=11/4 \to$ write $t=19$\\
+    $8/8$ cases, $29/29$ NCs
+  };
+
+  \draw[arr] (adder) -- (stor);
+  \draw[arr] (stor) -- (write);
+  \draw[arr] (write.south) -- ++(0,-3.0mm) -| (xor.north);
+  \draw[arr] (xor) -- (swap);
+  \draw[arr] (swap) -- (gw);
+  \draw[arr, dashed] (adder.south) -- ++(0,-5.8mm) -| (gw.north);
+\end{tikzpicture}
+\caption{Conceptual progression of the six dual-ISA interval-certified Newtonian primitives. Combinational multi-stage carry propagation (1) and externally kicked causal storage (2) motivate removing the controller via three-body binary exchange (3). Combining finite-time enclosures with an analytic slow-drift lemma upgrades the exchange to permanent all-future-time \code{XOR} readout (4) and encoding-preserving reversible \code{SWAP} (5), while placing a four-body \code{NOR} scattering gate ahead of an autonomous binary-exchange write realizes gate-to-storage transfer in one uninterrupted motion (6).}
+\label{fig:taxonomy}
+\end{figure}
+
+\section{Outward-rounded interval-ODE prover architecture}\label{sec:prover}
+
+All six core constructions are governed by the classical three-dimensional Newtonian $N$-body equations with gravitational constant $G=1$ and positive dyadic masses $m_0,\dots,m_{N-1}\in 2^{-40}\Z_{>0}$:
+\begin{equation}\label{eq:nbody}
+\dot{q}_i = v_i, \qquad
+\dot{v}_i = \sum_{j \neq i} m_j \frac{q_j - q_i}{\norm{q_j - q_i}^3},
+\qquad i \in \{0,\dots,N-1\},
+\end{equation}
+where $q_i(t), v_i(t) \in \R^3$ and $z(t)=(q_0,\dots,q_{N-1},v_0,\dots,v_{N-1})\in\R^{6N}$. Because standard floating-point integrators accumulate uncontrolled rounding and truncation errors, every theorem in Sections~\ref{sec:adder}--\ref{sec:gatewrite} is established by a self-contained pure-Python standard-library interval-ODE prover (\code{nbody\_cap.py}) that uses exact arbitrary-precision integers exclusively---no floating-point arithmetic enters any certified bound.
+
+\subsection{Fixed-point ball arithmetic and order-\texorpdfstring{$20$}{20} Taylor recurrences}\label{sec:ball_arith}
+
+Every real quantity is enclosed by a centered fixed-point ball $(m, r) \in \Z \times \Z_{\ge 0}$ representing the interval $[(m-r)/2^B, (m+r)/2^B]$ with fixed precision $B = 128$ ($S = 2^{128}$). Rational inputs are converted via exact or single-ULP outward rounding; addition, subtraction, multiplication, multiplicative inversion, and square root (via integer \code{isqrt}) strictly preserve enclosure soundness and raise a fail-closed exception (\code{CertError}) if any division or square-root ball touches zero. Time steps $h = H / 2^{24}$ and Cauchy disc radii $R / 2^{24}$ lie on the exact binary grid $2^{-\mathrm{HB}}$ with $\mathrm{HB}=24$.
+
+For each step of length $h$ and pair $p = (i,j)$ ($0 \le i < j < N$), the prover computes Taylor coefficients of $q_i, v_i$, pair separations $d_p = q_j - q_i$, squared distances $s_p = \ip{d_p}{d_p}$, and inverse powers $c_p = s_p^{-3/2}$ (and $e_{5,p} = s_p^{-5/2}$ for variational derivatives) up to order $K = 20$. At order $n=0$, $s_{p,0}$ is required to satisfy $m(s_{p,0}) > r(s_{p,0})$ (else \code{bodies\_may\_collide}), and for $n \ge 1$ each power $y = s^{-w/2}$ ($w \in \{3,5\}$) satisfies the standard Cauchy-product differential recurrence
+\begin{equation}\label{eq:taylor_rec}
+2 n s_{p,0}\, y_n = -\sum_{j=1}^{n} \bigl(2(n-j) + w j\bigr)\, s_{p,j}\, y_{n-j},
+\end{equation}
+evaluated outward in $2^{128}$ ball arithmetic. The pairwise force jet $f_p = c_p d_p$ then updates $(q_i, v_i)$ at order $n+1$ via division by $n+1$.
+
+\subsection{Complex time-disc remainders and zonotope mean-value propagation}\label{sec:zonotope}
+
+To bound the Taylor remainder beyond order $K=20$ rigorously, the prover constructs a complex time disc $\abs{t} \le R/2^{24}$ on which every solution originating from the current state box continues analytically without collision. Working in a constant-velocity frame (which leaves all pair separations and order-$\ge 2$ Taylor coefficients invariant), let $r_{\min} = \min_p \inf \norm{d_p}$ be the minimal pairwise distance lower bound over the box, and test candidate displacement budgets $\alpha = r_{\min} f / 64$ for $f \in \{4,\dots,10\}$. While $\norm{q_i(t) - q_i(0)} \le \alpha$ for all $i$, every pair satisfies $\norm{d_p(t)}^2 \ge r_{p,0}^2 - 4 r_{p,0}\alpha - 4\alpha^2 =: s_{\ell,p}$ and $\norm{d_p(t)} \le r_{p,0} + 2\alpha =: d_{h,p}$, yielding uniform upper bounds $A$ on accelerations and $L$ on the force-gradient Lipschitz norm. Whenever $V R + \frac{1}{2} A R^2 \le \alpha$ holds strictly in integer arithmetic (where $V$ bounds relative speeds), every trajectory from the box stays inside the displacement region on $\abs{t} \le R$, and Cauchy's integral formula bounds the order-$>K$ position and velocity remainders for any step $3H < R$ by
+\begin{equation}\label{eq:cauchy_tail}
+\text{tail}(q) \le \alpha \frac{(H/R)^{K+1}}{1 - H/R}, \qquad
+\text{tail}(v) \le A R \frac{(H/R)^{K+1}}{1 - H/R},
+\end{equation}
+with variational derivative remainders bounded via $\exp(R\sqrt{L}) \le (1 - R\sqrt{L}/64)^{-64}$.
+
+Rather than wrapping the entire $6N$-dimensional set in an axis-aligned interval box (which suffers severe wrapping explosion), the prover transports a zonotope~\cite{Girard2005} $c + Z w$ ($\norm{w}_\infty \le 1$), where the leading $6N$ columns of $Z$ propagate the initial $\ell_\infty$ ball and trailing columns accumulate linearization and remainder errors (periodically compressed by merging shortest columns into a diagonal box while retaining $\mathrm{KEEP}=160$ generators). Using translation invariance, the variational jet is integrated over $\mathrm{FREE} = 6N - 6$ columns (bodies $1,\dots,N-1$, reconstructing body $0$ exactly), and the mean-value theorem maps the zonotope across each step via an enclosure of the flow Jacobian over the full step box. Instantaneous external velocity kicks (used solely in Section~\ref{sec:storage}) are added exactly to the center $c$. Observables over a reading window $[t-\eta, t+\eta]$ ($\eta = 1/1024$) are bounded rigorously from the local Taylor jet over $[-\eta, +\eta]$.
+
+\subsection{Calibration, fail-closed controls, and dual-ISA verification}\label{sec:audit_protocol}
+
+Every construction passes a four-layer verification discipline:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Exact port verification:} Separate exact rational checks confirm that each input bit modifies only its assigned body's initial coordinates by the exact same kick regardless of all other input bits.
+  \item \textbf{Dynamical calibration:} Single-start trajectories verify conservation of total energy $E$ and angular momentum $(L_x,L_y,L_z)$ within narrow certified enclosures, and two independent corner trajectories of the initial ball are verified to lie strictly inside the final ball enclosure.
+  \item \textbf{Single-fault negative controls:} Altered physical statements (gravity disabled, halved masses, disconnected inputs, wrong truth tables, shifted cuts, premature/late readings, non-dyadic inputs, damaged derivatives, oversized balls, or injected kicks) are required to be refused for the \emph{exact stated reason}; refusals caused merely by enclosure blowup do not count as evidence against a false statement.
+  \item \textbf{Dual-ISA replay and independent RK4 cross-check:} Each sealed prover script is executed with identical bytes and arguments on both \code{x86\_64} and \code{aarch64}, confirming bit-identical output digests across every certified field (excluding ISA label and wall clock), alongside an independent plain-Python Runge--Kutta integrator (\code{check\_float.py}). We emphasize explicitly that matching two architectures rules out single-processor or interpreter faults but is \emph{not} a second independent mathematical proof, since both machines execute the same program.
+\end{enumerate}
+
+\section{Four-body two-bit ripple-carry addition}\label{sec:adder}
+
+Our first primitive demonstrates that multi-bit arithmetic with internal carry propagation can be certified in a single uninterrupted four-body equal-mass motion without external relays or resets.
+
+\subsection{Two-stage carry topology and setup}\label{sec:adder_setup}
+
+Set $N=4$, $G=1$, and $m_i = 1$ for bodies $P, Q_1, Q_2, Q_3$ (indexed $0,1,2,3$). The input operands $a = (a_1 a_0)_2$ and $b = (b_1 b_0)_2$ map to the four bodies in the order $(a_0, b_0, a_1, b_1) \leftrightarrow (P, Q_1, Q_2, Q_3)$, indexed by $h = a_0 + 2 b_0 + 4 a_1 + 8 b_1 \in \{0,\dots,15\}$. At $t=0$, bit $1$ adds a fixed dyadic velocity kick in $(v_y, v_z)$ solely to its assigned body (kick magnitudes $0.25, 0.17, 0.52, 0.76$ respectively), while bit $0$ adds nothing; thereafter only mutual Newtonian gravity acts among all six pairs.
+
+To avoid deep serial scattering cascades---where a single carrier visiting three bodies sequentially failed to produce positive threshold gaps across $192$ search starts and $1.97\times 10^8$ encounter evaluations---the geometry employs a depth-$2$ parallel-pair layout: $(P, Q_1)$ encounter first so $P$ acquires the low-bit carry of $a_0 + b_0$, while $(Q_2, Q_3)$ simultaneously encounter so $Q_2$ encodes the high-bit partial sum/carry of $a_1 + b_1$; subsequently $P$ encounters $Q_2$, combining the carry with the high-bit stage. Although this two-pair picture guided the floating-point search, the interval proof integrates all six pairwise gravitational attractions continuously from $t=0$ to $t_{\text{read}} = 19603/512 \approx 38.2871$. Conserved total energy spans $5.9$ to $6.9$ depending on $h$, with closest pairwise approach $\approx 0.73$.
+
+At $t_{\text{read}}$, three coordinate differences are compared against fixed dyadic thresholds (bit $1$ iff above threshold):
+\begin{equation}\label{eq:adder_read}
+\begin{aligned}
+s_0:\;& q_{0,z}-q_{1,z} \gtrless \frac{1237}{32} = 38.65625, \\
+s_1:\;& q_{0,y}-q_{2,y} \gtrless \frac{827}{64} = 12.921875, \qquad
+c_2:\; q_{0,x}-q_{2,x} \gtrless \frac{4635}{256} = 18.10546875.
+\end{aligned}
+\end{equation}
+
+\begin{theorem}[Certified four-body two-bit ripple-carry adder]\label{thm:adder}
+For the frozen dyadic four-body equal-mass configuration (\code{adder.json}), every input $h \in \{0,\dots,15\}$, every initial state within $\ell_\infty$ distance $2^{-16}$ of the kicked start in all $24$ phase-space coordinates, and every time $t \in [19603/512 - 1/1024,\, 19603/512 + 1/1024]$:
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+  \item no two bodies collide on $[0, 19603/512 + 1/1024]$;
+  \item the three threshold readings~\eqref{eq:adder_read} are strictly separated from their thresholds and satisfy $(c_2 s_1 s_0)_2 = (a_1 a_0)_2 + (b_1 b_0)_2$ across all $48/48$ output bits, with smallest certified threshold margin $1.906$ (input $h=7$, $c_2$) and largest enclosure radius $0.0325$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete certified truth table for the four-body two-bit ripple-carry adder at $\ell_\infty$ ball radius $2^{-16}$ across all $24$ coordinates (dual-ISA bit-identical receipts, $t_{\text{read}}=19603/512 \pm 1/1024$). Midpoints, radii, and threshold margins are rounded to three decimal places from exact $2^{128}$ enclosures.}
+\label{tab:adder16}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rcc c rrr rrr rrr@{}}
+\toprule
+ & & & & \multicolumn{3}{c}{$s_0$ (thr.\ $38.656$)} & \multicolumn{3}{c}{$s_1$ (thr.\ $12.922$)} & \multicolumn{3}{c}{$c_2$ (thr.\ $18.105$)} \\
+\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+$h$ & $a+b$ & $c_2s_1s_0$ & Steps & Val & Rad & Mar & Val & Rad & Mar & Val & Rad & Mar \\
+\midrule
+$0$  & $0+0$ & $000$ & $506$ & $30.912$ & $0.014$ & $7.731$  & $10.414$ & $0.014$ & $2.493$  & $-4.830$  & $0.014$ & $22.921$ \\
+$1$  & $1+0$ & $001$ & $591$ & $41.929$ & $0.019$ & $3.254$  & $4.332$  & $0.026$ & $8.564$  & $-16.308$ & $0.027$ & $34.387$ \\
+$2$  & $0+1$ & $001$ & $519$ & $45.427$ & $0.006$ & $6.764$  & $6.257$  & $0.009$ & $6.656$  & $-5.548$  & $0.013$ & $23.640$ \\
+$3$  & $1+1$ & $010$ & $472$ & $19.623$ & $0.024$ & $19.009$ & $21.824$ & $0.015$ & $8.887$  & $10.888$  & $0.018$ & $7.199$  \\
+$4$  & $2+0$ & $010$ & $396$ & $32.175$ & $0.013$ & $6.469$  & $16.869$ & $0.010$ & $3.937$  & $16.188$  & $0.005$ & $1.912$  \\
+$5$  & $3+0$ & $011$ & $405$ & $41.896$ & $0.006$ & $3.234$  & $22.350$ & $0.009$ & $9.419$  & $13.652$  & $0.005$ & $4.448$  \\
+$6$  & $2+1$ & $011$ & $396$ & $47.070$ & $0.005$ & $8.409$  & $15.428$ & $0.008$ & $2.498$  & $13.389$  & $0.004$ & $4.712$  \\
+$7$  & $3+1$ & $100$ & $491$ & $15.505$ & $0.023$ & $23.127$ & $8.491$  & $0.020$ & $4.411$  & $20.020$  & $0.009$ & $1.906$  \\
+$8$  & $0+2$ & $010$ & $414$ & $34.745$ & $0.014$ & $3.898$  & $19.021$ & $0.011$ & $6.089$  & $15.650$  & $0.012$ & $2.444$  \\
+$9$  & $1+2$ & $011$ & $418$ & $47.400$ & $0.007$ & $8.737$  & $23.480$ & $0.010$ & $10.547$ & $12.782$  & $0.008$ & $5.316$  \\
+$10$ & $0+3$ & $011$ & $425$ & $49.731$ & $0.006$ & $11.069$ & $17.742$ & $0.008$ & $4.812$  & $10.932$  & $0.010$ & $7.164$  \\
+$11$ & $1+3$ & $100$ & $389$ & $18.291$ & $0.024$ & $20.341$ & $10.356$ & $0.011$ & $2.555$  & $23.379$  & $0.008$ & $5.266$  \\
+$12$ & $2+2$ & $100$ & $434$ & $35.417$ & $0.014$ & $3.225$  & $-4.445$ & $0.016$ & $17.352$ & $28.053$  & $0.010$ & $9.937$  \\
+$13$ & $3+2$ & $101$ & $455$ & $48.334$ & $0.011$ & $9.667$  & $3.133$  & $0.015$ & $9.773$  & $33.894$  & $0.012$ & $15.776$ \\
+$14$ & $2+3$ & $101$ & $443$ & $50.972$ & $0.006$ & $12.311$ & $-7.564$ & $0.014$ & $20.472$ & $24.203$  & $0.009$ & $6.089$  \\
+$15$ & $3+3$ & $110$ & $466$ & $27.786$ & $0.033$ & $10.838$ & $17.954$ & $0.023$ & $5.008$  & $45.528$  & $0.019$ & $27.404$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:adder16} lists all $16$ certified inputs at $r=2^{-16}$, and Figure~\ref{fig:adder_margins} plots the certified signed distances to threshold across all $48$ output bits. Testing a wider ball $r=2^{-12}$ certifies $15/16$ inputs ($h \in \{0,2,\dots,15\}$) on both ISAs while refusing input $h=1$ with \code{bodies\_may\_collide}; linear-response sensitivity in \code{binary64} yields an uncertified upper estimate of $2^{-9.2}$ (error amplification up to $\sim 1800\times$ between $t=0$ and $t_{\text{read}}$).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.96\textwidth,
+  height=5.2cm,
+  xlabel={Input index $h = a_0 + 2b_0 + 4a_1 + 8b_1$},
+  ylabel={Signed distance from threshold},
+  xmin=-0.5, xmax=15.5,
+  xtick={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15},
+  ymin=-37, ymax=30,
+  ymajorgrids=true,
+  grid style={dashed, gray!35},
+  legend style={at={(0.02,0.97)}, anchor=north west, font=\scriptsize, legend columns=3, draw=black!50, fill=white},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize}
+]
+  \addplot[black, thick, domain=-0.5:15.5, forget plot] {0};
+  \addplot[only marks, mark=*, mark size=2.0pt, blue!80!black] coordinates {
+    (0,-7.744) (1,3.273) (2,6.771) (3,-19.033) (4,-6.481) (5,3.240) (6,8.414) (7,-23.151)
+    (8,-3.911) (9,8.744) (10,11.075) (11,-20.365) (12,-3.239) (13,9.678) (14,12.316) (15,-10.870)
+  };
+  \addlegendentry{$s_0 - \frac{1237}{32}$}
+  \addplot[only marks, mark=square*, mark size=1.9pt, red!75!black] coordinates {
+    (0,-2.508) (1,-8.590) (2,-6.665) (3,8.902) (4,3.947) (5,9.428) (6,2.506) (7,-4.431)
+    (8,6.099) (9,10.558) (10,4.820) (11,-2.566) (12,-17.367) (13,-9.789) (14,-20.486) (15,5.032)
+  };
+  \addlegendentry{$s_1 - \frac{827}{64}$}
+  \addplot[only marks, mark=triangle*, mark size=2.3pt, teal!75!black] coordinates {
+    (0,-22.935) (1,-34.413) (2,-23.653) (3,-7.217) (4,-1.917) (5,-4.453) (6,-4.716) (7,1.915)
+    (8,-2.455) (9,-5.323) (10,-7.173) (11,5.274) (12,9.948) (13,15.789) (14,6.098) (15,27.423)
+  };
+  \addlegendentry{$c_2 - \frac{4635}{256}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Certified signed distances from the fixed thresholds~\eqref{eq:adder_read} for all $16$ inputs of the four-body two-bit ripple-carry adder at $r=2^{-16}$. All enclosure radii are $\le 0.0325$ (smaller than the marker size), leaving a strict minimum clearance of $1.906$ (input $h=7$, $c_2$). Positive values decode to bit $1$ and negative values to bit $0$.}
+\label{fig:adder_margins}
+\end{figure}
+
+\subsection{Anti-lookup accounting and negative controls}\label{sec:adder_controls}
+
+The $32$ frozen apparatus constants of \code{adder.json} carry $671$ signed bits over the common denominator $2^{20}$, which exceeds the $48$ bits of the output table. Consequently, bit-counting alone cannot rule out an encoded lookup table. Instead, genuine gravitational computation is established by three certified structural facts: (i) exact independent input ports (\code{ports.py}: each bit shifts two velocity components of its own body by an input-independent kick); (ii) exact zero-gravity failure (removing the gravitational force while holding all starts, kicks, and thresholds fixed yields $s_0$ wrong on $8/16$ inputs, $s_1$ wrong on $8/16$, and $c_2$ wrong on $6/16$); and (iii) Boolean non-linearity ($s_0 = a_0 \XOR b_0$ and $s_1 = a_1 \XOR b_1 \XOR (a_0 \wedge b_0)$ are not linear threshold functions, whereas any zero-gravity reading is affine in $(a_0,b_0,a_1,b_1)$). We note explicitly that $c_2$ \emph{is} a threshold function of a weighted input sum and could be realized without gravity in another setup.
+
+All $16/16$ fail-closed negative controls are refused for their stated reasons identically on both \code{x86\_64} and \code{aarch64}: zero gravity, halved masses, each of the four inputs disconnected, addition without the carry (refused at $1+1$), exchanged sum bits, a retuned input, an input touching another body, shifted state breaking energy conservation, start outside ball, damaged derivative, non-dyadic start, step beyond time disc, and oversized ball. The trajectory is single-use, performs no signal restoration, and establishes no general scaling law.
+
+\section{Five-body causal controlled storage with light probes}\label{sec:storage}
+
+Before eliminating external controllers altogether in Sections~\ref{sec:write}--\ref{sec:gatewrite}, we examine how a bound Newtonian pair can retain one bit across multiple readings and causal flips.
+
+\subsection{Protocol and certified causal histories}\label{sec:storage_protocol}
+
+Set $N=5$ and $G=1$. Bodies $0$ and $1$ (mass $1$ each) form a circular binary at separation $1$; the stored bit is the sense of rotation, with $0$ counter-clockwise ($L_z > 0$) and $1$ clockwise ($L_z < 0$). Bodies $2, 3, 4$ are three fresh light probes of mass $m_p = 2^{-14} = 1/16384$ that fly past the binary sequentially. The two initial starts (\code{apparatus.json}) share identical positions and probe states and differ solely in the sign of the velocities of bodies $0$ and $1$.
+
+Probe $j \in \{0,1,2\}$ is read by the sign of its height over the binary center of mass (positive $=1$, negative $=0$) at reading times $t_{\text{read}} = (11,\, 159/8,\, 63/2) = (11,\, 19.875,\, 31.5)$, spanning $\sim 7$ binary revolutions. Strictly \emph{after} readings $0$ and $1$, at $t_{\text{write}} = (45495/4096,\, 81891/4096) \approx (11.107,\, 19.993)$, an external controller either does nothing or flips the bit by applying an equal-and-opposite velocity kick $\pm(734979, -1287955)/2^{20}$ (norm $1.4142$, zero net momentum) to bodies $0$ and $1$, choosing the kick sign strictly from the preceding reading. Earlier non-causal protocols that scheduled readings after kicks that depended on them were caught and rejected by the stored-bit verifier.
+
+\begin{theorem}[Certified five-body causal controlled storage]\label{thm:storage}
+For both initial stored bits $b_0 \in \{0,1\}$, all four controller flip sequences $(f_1, f_2) \in \{0,1\}^2$ (histories $h = b_0 + 2 f_1 + 4 f_2 \in \{0,\dots,7\}$), and every start within $\ell_\infty$ distance $2^{-30}$ in all $30$ coordinates:
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+  \item throughout each window $t_{\text{read},j} \pm 1/1024$ ($j\in\{0,1,2\}$), probe $j$ reports the currently stored bit with height in $[-6.47,-6.45]$ or $[-9.51,-9.50]$ for bit $0$ and $[+5.55,+5.56]$ or $[+8.66,+8.78]$ for bit $1$, smallest threshold clearance $5.54$, and largest enclosure radius $< 0.0024$;
+  \item the pair angular momentum $L_z$ carries the sign of the stored bit at every reading ($\abs{L_z}\approx 1.4142$, radius $<0.0010$);
+  \item no two bodies collide prior to $t = 63/2 + 1/1024$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Reversibility boundary, probe disturbance, and transparent no-verdict limit}\label{sec:storage_limits}
+
+\textbf{Why an external controller is needed here.} By time-reversibility of Hamiltonian dynamics~\cite{Landauer1961,Bennett1973}, no fixed velocity kick can map both stored bits to the same final binary orbit. While a fixed kick at a suitable phase can align both senses of rotation---leaving the old bit encoded in energy, eccentricity, and orbital phase---this package certifies controlled storage only, not autonomous writing.
+
+\textbf{Uncertified \code{binary64} probe-disturbance observation.} Integrating a single probe up to $t=11$ across $m_p \in [2^{-16}, 2^{-6}]$ in \code{binary64} (not interval-proved), the eccentricity imparted to the pair scales linearly with $m_p$ ($3.91 m_p$--$3.97 m_p$ for bit $1$; $0.42 m_p$--$0.44 m_p$ for bit $0$ down to $m_p = 2^{-14}$, where initial-state dyadic rounding eccentricity $1.4\times 10^{-6}$ becomes visible). By contrast, $\Delta L_z$ tends to $0.0280 m_p$ for bit $0$ and $-0.021 m_p$ for bit $1$, is \emph{not} proportional to $m_p$ at larger masses, and changes sign for bit $1$ between $m_p = 2^{-8}$ and $2^{-9}$.
+
+\textbf{Controls and explicit no-verdict disclosure.} Fourteen altered statements are cleanly refused for their exact stated reasons on both \code{x86\_64} and \code{aarch64}: $12$ distinct controls in \code{mem\_cap.py} (shifted state, start outside ball, damaged derivative, oversized ball, non-dyadic start, coincident start, non-causal flip before reading, step beyond time disc, zero gravity, opposite stored bit, omitted flip, wrong-sign flip), a double-mass pair misreading bit $0$ (certified cleanly at $r=2^{-44}$ in \code{controls\_more.py}), and a half-strength flip that arrests the pair into a collision at $t=11.893$ (\code{time\_disc\_too\_small}). However, a \emph{quarter-strength flip} yields \textbf{NO VERDICT}: in \code{binary64} it fails to reverse the pair and produces a wrong reading ($-6.755$ vs positive), yet three interval prover attempts (at $2^{-30}$ with $\theta\in\{4,7\}$ and at $2^{-44}$ with $\theta=5$) terminate early at $t\in\{17,18\}$ with \code{bodies\_may\_collide} because the weakened binary suffers repeated close passages ($r\approx 0.14$) that inflate the enclosure. We count this test neither as refused nor as accepted; it demarcates a concrete reach boundary of the prover.
+
+\section{Autonomous binary-exchange write, slow-drift lemma, and all-future-time \texorpdfstring{\code{XOR}}{XOR} readout}\label{sec:write_xor}
+
+We now remove the external controller entirely: a single incoming unit-mass body writes a bit into an equal-mass bound pair purely through Newtonian three-body exchange scattering.
+
+\subsection{Controller-free three-body binary-exchange write}\label{sec:write}
+
+Set $N=3$, $G=1$, and $m_0 = m_1 = m_2 = 1$ with zero kicks after $t=0$. Bodies $0$ and $1$ start at $(-1/2,0,0)$ and $(1/2,0,0)$ on a nearly circular orbit with speed $741455/2^{20} \approx 0.707107$; old bit $0$ is counter-clockwise ($L_z > 0$) and old bit $1$ is clockwise ($L_z < 0$). Body $2$ (the writer) starts at distance $6.4$ with speed $1.26$ (\code{write.json}: total energy $-0.017$, writer kinetic energy $0.795$, $154$ signed apparatus bits over $2^{20}$). New bit $1$ uses the given writer orbit, while new bit $0$ uses its exact mirror image $(y, v_y) \mapsto (-y, -v_y)$. Because planar reflection exchanges both old and new bits simultaneously, any single writer orbit that produces final sense $1$ for both old bits automatically yields all four $(\text{old},\text{new})$ histories, though all four are certified independently.
+
+\begin{theorem}[Certified autonomous three-body binary-exchange write]\label{thm:write}
+For the frozen three-body equal-mass setup (\code{write.json}), all four histories $h = \text{old} + 2\,\text{new} \in \{0,1,2,3\}$, every initial state within $\ell_\infty$ distance $2^{-25}$ in all $18$ coordinates, and every time $t \in [107/8 - 1/1024,\, 107/8 + 1/1024]$:
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+  \item the closest two bodies are the writer (body $2$) and one body of the original pair (body $0$ if $\text{old}=\text{new}$, body $1$ if $\text{old}\neq\text{new}$), and the ejected third body lies more than four times farther from their center of mass than their mutual separation ($D \approx 13.2$ vs $d_{\text{pair}}\in\{0.93, 1.31\}$);
+  \item the new pair has negative two-body Kepler energy per reduced mass ($E_{\text{pair}}\in[-1.163,-1.044]$ across the full ball) and angular momentum $L_z$ carrying the sign of $\text{new}$ ($\abs{L_z}\in[1.123,1.323]$ across the full ball);
+  \item the third body recedes from the pair with strictly positive relative Kepler energy ($E_{\text{third}} \in [0.363, 0.440]$ across the full ball), and no two bodies have collided prior to $107/8 + 1/1024$.
+\end{enumerate}
+\end{theorem}
+
+\textbf{What gravity achieves and what is not erased.} Without gravity, the closest two bodies at $t=107/8$ still exhibit an $L_z$ of the target sign because the writer brings that sign in its initial side, but they sit $13$ units apart and fly unbound; the genuine gravitational content is the \emph{binding and exchange}. Consistent with reversibility~\cite{Landauer1961,Bennett1973}, the old bit is not erased: the ejected body's label equals $\neg(\text{old}\XOR\text{new})$, and the new pair's semi-major axis ($0.92$ vs $0.89$), eccentricity ($0.29$ vs $0.48$), and recoil velocity depend on $\text{old}$. At $r=2^{-24}$, the two histories with $\text{old}=\text{new}$ pass while the two bit-flipping histories fail by enclosure width; in uncertified \code{binary64}, the writer succeeds on $6000/6000$ random corners of a $2^{-9}$ ball. All $20/20$ fail-closed negative controls ($9$ prover controls + $11$ physics controls, including zero gravity refused for \code{pair\_not\_bound}, writer shifted half a turn late, writer $64$ away, halved masses, and wrong claims) are refused for their exact stated reasons on both ISAs. A separate \code{binary64} search across $2000$ random pairs (axis $0.6$--$1.6$, $e\le 0.7$, arbitrary phase) found no universal writer (best mass-$1$ writer succeeded on $1080/2000$; best mass-$2$ writer on $1312/2000$).
+
+\subsection{The slow-drift lemma and its pure-\texorpdfstring{\code{Init}}{Init} Lean~4.37.0 companion}\label{sec:drift_lemma}
+
+Theorem~\ref{thm:write} certifies binding and separation only over the finite window $107/8 \pm 1/1024$. To promote a finite-time interval enclosure into a statement valid for \emph{all future times} $t \ge T$, we establish an explicit quantitative version of the classical Standish--Marchal hyperbolic--elliptic escape criterion~\cite{Standish1971,Marchal1974}.
+
+\begin{lemma}[Slow drift of a bound pair while a third body escapes]\label{lem:drift}
+Consider three unit masses ($G=1$). For a designated pair $(i,j)$ and third body $k$, set $r = q_j - q_i$, $v = \dot{r}$, $X = q_k - \frac{1}{2}(q_i + q_j)$, $D = \norm{X}$, $E = \frac{1}{2}\norm{v}^2 - 2/\norm{r}$, and $L = r \times v$. Suppose at time $T$ we have $E(T) \le E_1 < 0$, $\norm{L(T)} \ge L_1 > 0$, $D(T) \ge D_1$, and $\dot{D}(T) \ge s_1 > 0$. Let $H \in [0,\infty]$ (reading $[T, T+H]$ as $[T,\infty)$ when $H=\infty$). Suppose there exist $\eta, l > 0$ such that, setting
+\begin{equation}\label{eq:drift_params}
+R = \frac{2}{\eta}, \quad
+a = D_1 - \frac{R}{2} > 0, \quad
+w = \frac{s_1^2}{2} - \frac{3}{a} > 0, \quad
+\sigma = \sqrt{2w}, \quad
+J = \frac{R}{\sigma}\!\left(\frac{1}{a^2} - \frac{1}{(a+\sigma H)^2}\right)
+\end{equation}
+(with the second term equal to $0$ for $H=\infty$), the strict bootstrap inequalities
+\begin{equation}\label{eq:bootstrap}
+E_1 + \frac{4J}{l} < -\eta \qquad\text{and}\qquad L_1 - R J > l
+\end{equation}
+hold. Then for every $t \in [T, T+H]$:
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+  \item the solution exists without collision, $E(t) < -\eta$, and $\norm{r(t)} \le R$;
+  \item $\abs{E(t) - E(T)} \le 4J/l$ and $\norm{L(t) - L(T)} \le R J$ (hence also for $\abs{\norm{L}}$ and $L_z$);
+  \item $D(t) \ge D_1 + \sigma (t - T)$, so body $k$ escapes linearly for all future time when $H=\infty$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $g(u) = u/\norm{u}^3$. The equations of motion~\eqref{eq:nbody} give $\ddot{r} = -2 r/\norm{r}^3 + d$ with tidal perturbation $d = g(X - r/2) - g(X + r/2)$, and $\ddot{X} = -\frac{3}{2}\bigl(g(X + r/2) + g(X - r/2)\bigr)$. On any time interval starting at $T$ where $E \le -\eta$, $\norm{L} \ge l$, and $\dot{D} > 0$ hold:
+\begin{itemize}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
+  \item From $-2/\norm{r} \le E \le -\eta$ we get $\norm{r} \le 2/\eta = R$. Since $E < 0$, $\norm{v}^2 < 4/\norm{r}$; combined with $l \le \norm{L} \le \norm{r}\norm{v}$, this yields $\norm{r} > l^2/4$ and $\norm{v} < 2/\norm{r}^{1/2} \le 4/l$.
+  \item Every point $u$ on the segment $[X - r/2, X + r/2]$ satisfies $\norm{u} \ge D - R/2$. Because $\norm{Dg(u)}_{\mathrm{op}} = \norm{(I - 3 u u^\top/\norm{u}^2)/\norm{u}^3}_{\mathrm{op}} \le 2/\norm{u}^3$, the mean-value inequality gives $\norm{d} \le 2R/(D - R/2)^3$, and similarly $\norm{\ddot{X}} \le 3/(D - R/2)^2$.
+  \item Writing $V = \dot{X}$, differentiating $D^2 = \ip{X}{X}$ twice gives $\ddot{D} = \ip{X}{\ddot{X}}/D + (\norm{V}^2 - \dot{D}^2)/D \ge -3/(D - R/2)^2$ by Cauchy--Schwarz. Multiplying by $\dot{D} > 0$ shows that $\frac{1}{2}\dot{D}^2 - 3/(D - R/2)$ is nondecreasing and hence $\ge w$, so $\dot{D} \ge \sigma > 0$ and $D(s) \ge D_1 + \sigma(s - T)$.
+  \item Consequently, $\int_T^t \norm{d(s)}\,ds \le \int_0^H 2R/(a + \sigma s)^3\,ds = J$. Since $\dot{E} = \ip{v}{d}$ and $\dot{L} = r \times d$, the fundamental theorem of calculus yields $\abs{E(t)-E(T)} \le (4/l)J$ and $\norm{L(t)-L(T)} \le R J$.
+\end{itemize}
+Let $[T, t^*)$ be the maximal existence subinterval inside $[T, T+H]$ and let $S = \{t \in [T, t^*) : E \le -\eta,\; \norm{L} \ge l,\; \dot{D} > 0 \text{ on } [T,t]\}$. Clearly $T \in S$. By~\eqref{eq:bootstrap}, every $t \in S$ satisfies the strict bounds $E(t) \le E_1 + 4J/l < -\eta$, $\norm{L(t)} \ge L_1 - RJ > l$, and $\dot{D}(t) \ge \sigma > 0$; continuity implies $S$ is open in $[T, t^*)$, while passing to limits preserves these bounds (and $\dot{D} \ge \sigma > 0$), so $S$ is also closed. By connectedness, $S = [T, t^*)$. Finally, on $S$ all pairwise distances are bounded below by $m = \min(l^2/4, a) > 0$, capping every body's acceleration at $2/m^2$; thus positions and velocities stay bounded on every finite subinterval, guaranteeing global continuation to all of $[T, T+H]$.
+\end{proof}
+
+With $e^2 = 1 + \frac{1}{2} E \norm{L}^2$, the uniform brackets on $E(t)$ and $\norm{L(t)}$ immediately bound the pair eccentricity $e(t)$ for all $t \in [T, T+H]$.
+
+\paragraph{Pure-\code{Init} Lean~4.37.0 algebraic companion and explicit analytic boundary.}
+To verify the algebraic backbone of Lemma~\ref{lem:drift} at kernel level, we mechanized every ordered-field deduction in a standalone zero-dependency pure-\code{Init} Lean~4.37.0 package (\code{GravDriftLemma}, \texttt{packages = []}, zero Mathlib, zero \code{sorry}, zero custom axioms, standard Lean axioms \code{propext}, \code{Classical.choice}, \code{Quot.sound} only). As summarized in Table~\ref{tab:lean_drift}, all $242/242$ public theorems pass both package-prefix and \code{--fresh} \code{leanchecker} kernel verification on \code{x86\_64}, and $20/20$ single-point semantic mutants across all three \code{GravDriftLemma} modules fail compilation cleanly.
+
+\begin{table}[htbp]
+\centering
+\caption{Module breakdown of the pure-\code{Init} Lean~4.37.0 ordered-field companion to Lemma~\ref{lem:drift} (\code{GravDriftLemma}, $242/242$ audited theorems, $20/20$ semantic mutants rejected, both package-prefix and \code{--fresh} \code{leanchecker} verified).}
+\label{tab:lean_drift}
+\footnotesize
+\begin{tabularx}{\textwidth}{M c Y}
+\toprule
+\textbf{Lean 4.37.0 module} & \textbf{Thms} & \textbf{Mechanized content (over arbitrary \code{[LinOrdField} $\alpha$\code{]}, zero square roots)} \\
+\midrule
+\code{FeatureSplit.OrderedField} & $160$ & Minimal linearly ordered field axiomatization and exact rational quotient $\Q$. \\
+\code{GravDriftLemma.KeplerAndTidalBounds} & $43$ & Kepler bounds ($r \le 2/\eta$, $v^2 < 4/r$, $r > l^2/4$, $v < 4/l$, $0\le(1+rE)^2\le 1+EL^2/2$); tidal/escape bounds ($2R/(D-R/2)^3$, $3/(D-R/2)^2$, $\sigma < D'$, $2/m^2$ accel cap); exact 3D Lagrange identity \& radial positivity $(V^2-D'^2)/D \ge 0$. \\
+\code{GravDriftLemma.BootstrapAndEccentricity} & $25$ & Exact properties of $J_{\mathrm{finite}}\le J_{\infty}$ and antiderivative endpoint difference; \code{BootstrapParams} and \code{AnalyticDriftAssumptions}; strict bootstrap closing step; $L_z$ component drift; exact $e^2$ range $[1+E_0 L_1^2/2,\, 1+E_1 L_0^2/2]\subset[0,1)$ with corner sharpness. \\
+\code{GravDriftLemma.Control} & $14$ & $12$ fail-closed boundary refutations (sharp $r=2/\eta$, parabolic $E=0$, non-strict bootstrap ties, $E>0$ corner swap, $L<l$, $w<0$, $D=R/2$ collapse) + $2$ concrete $\Q$ instantiations ($J_{\mathrm{finite}}=\frac{3}{64}<\frac{1}{16}=J_\infty$, $e^2 \in [\frac{71}{512},\frac{387}{512}]$). \\
+\midrule
+\textbf{Total audited} & \textbf{242} & \textbf{242/242 axioms clean; 20/20 semantic mutants rejected; dual-mode \code{leanchecker} PASS.} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{remark}[Explicitly unproved real-analysis and ODE hypotheses (H1)--(H5)]\label{rem:lean_gaps}
+The Lean~4 package is strictly an \emph{ordered-field algebraic and bootstrap formalization}, not a complete real-analysis ODE proof of Lemma~\ref{lem:drift}. Five calculus/ODE steps are explicitly isolated as named assumptions inside \code{AnalyticDriftAssumptions}:
+(H1) the Euclidean triangle inequality and operator-norm mean-value bound $\norm{Dg(u)}_{\mathrm{op}} \le 2/\norm{u}^3$ giving $\norm{d} \le 2\norm{r}/(D-R/2)^3$;
+(H2) differential monotonicity of $\frac{1}{2}\dot{D}^2 - 3/(D-R/2)$ while $\dot{D}>0$;
+(H3) integral comparison $\int_T^t \norm{d}\,ds \le J$;
+(H4) fundamental-theorem-of-calculus drift bounds from $\dot{E}=\ip{v}{d}$ and $\dot{L}=r\times d$; and
+(H5) solution continuity, open-closed connectedness of $S\subseteq[T,t^*)$, and Picard--Lindel\"of continuation from the uniform acceleration cap $2/m^2$.
+\end{remark}
+
+\subsection{All-future-time \texorpdfstring{$\text{old}\XOR\text{new}$}{old XOR new} orbital readout}\label{sec:xor}
+
+Applying Lemma~\ref{lem:drift} to the autonomous write configuration of Section~\ref{sec:write} at ball radius $2^{-26}$ upgrades the finite-window write into a permanent, phase-independent, time-independent readout of both $\text{new}$ and $\text{old}\XOR\text{new}$. Because the interval enclosure widens during close passages of the pair, choosing the handoff time $T$ per history (near apocenter) is essential: for $\text{old}\XOR\text{new}=1$ ($h\in\{1,2\}$), a single enclosure at $T = 107/8$ suffices directly ($D \approx 13.184$), whereas for $\text{old}\XOR\text{new}=0$ ($h\in\{0,3\}$) we bridge $[107/8, 59/4]$ by the finite-$H$ form of Lemma~\ref{lem:drift} and hand off to $H=\infty$ at $T = 59/4$ ($D \approx 14.758$). Attempting $T=20$ for all four histories or $T=59/4$ for $h\in\{1,2\}$ causes refusal via close-passage enclosure growth.
+
+\begin{theorem}[All-future-time $\text{old}\XOR\text{new}$ orbital readout]\label{thm:xor}
+For the three-body equal-mass starts of Theorem~\ref{thm:write}, all four histories $(\text{old},\text{new})$, every start within $\ell_\infty$ distance $2^{-26}$ in all $18$ coordinates, and \textbf{every time $t \ge 107/8$}:
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+  \item the same two bodies remain the closest pair and stay bound, the third body escapes forever, and no collision ever occurs;
+  \item $\sgn(L_z)$ encodes $\text{new}$;
+  \item if $\text{old}\XOR\text{new} = 0$, then $e(t) \in [0.134,\, 0.37884] < 0.385$ and $\abs{L_z(t)} \in [1.27883,\, 1.32385] > 1.235$;
+  \item if $\text{old}\XOR\text{new} = 1$, then $e(t) \in [0.39288,\, 0.54819] > 0.385$ and $\abs{L_z(t)} \in [1.14167,\, 1.19920] < 1.235$.
+\end{enumerate}
+\end{theorem}
+
+Calibration confirms that the observed change of $(E,\abs{L})$ between $107/8$ and $59/4$ is $0.13918$ of Lemma~\ref{lem:drift}'s bound (and in \code{binary64}, $e$ drifts by $<0.001$ up to $t=60$), showing why the certified margin on $e$ ($0.37884$ vs $0.39288$ around $0.385$) is thin despite wide physical separation. All $15/15$ fail-closed negative controls ($100\times$ tighter drift bound, $\mathrm{XNOR}$, $e$ encoding $\text{old}$ or $\text{new}$, shifted $e$ and $\abs{L_z}$ cuts, zero gravity, halved masses, half-turn-late writer, premature readout, lemma invoked during infall, retuned writer, added kick) are refused for their exact stated reasons on both ISAs.
+
+\textbf{Honest scope.} Theorem~\ref{thm:xor} realizes the reversible $\mathrm{CNOT}$ truth table $(\text{old},\text{new}) \mapsto (\text{old}\XOR\text{new},\,\text{new})$ once, using observables requiring no body labels, orbital phase, or clock. However, it is \emph{not} a chainable $\mathrm{CNOT}$ gate: input and output encodings differ (an incoming mirrored trajectory vs an orbital eccentricity), no fourth body physically measures $e$ or $\abs{L_z}$, and the thresholds $(0.385, 1.235)$ were chosen post hoc from the observed values. (Without gravity at $t=107/8$, $\abs{L_z}$ of the closest two bodies is $4.94$ vs $4.42$, so some threshold separates them geometrically, but they are unbound and $e$ is undefined.)
+
+\section{Encoding-preserving reversible \texorpdfstring{\code{SWAP}}{SWAP} for all future times}\label{sec:swap}
+
+To overcome the mismatched input/output encoding of Section~\ref{sec:xor}, we now certify a three-body equal-mass encounter that exchanges two bits, $(\text{old},\text{new}) \mapsto (\text{new},\text{old})$, while preserving the \emph{exact same physical encoding} before and after the interaction.
+
+\subsection{Unified encoding and angular-momentum transport}\label{sec:swap_encoding}
+
+For three unit masses ($G=1$), define:
+\begin{itemize}[leftmargin=1.6em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Pair bit:} $\sgn(L_z)$ of the pair's relative motion $L = r \times v$ ($L_z > 0 \Rightarrow 0$, $L_z < 0 \Rightarrow 1$).
+  \item \textbf{Flying-body bit:} $\sgn(M_z)$ of the free body's relative angular momentum $M = X \times \dot{X}$ about the pair's center of mass ($M_z > 0 \Rightarrow 0$, $M_z < 0 \Rightarrow 1$). Physically, $\sgn(M_z)$ records which side of the pair the flying body passes on and is defined strictly relative to that pair.
+\end{itemize}
+In Jacobi coordinates for three equal masses $m_0 = m_1 = m_2 = 1$, the reduced mass of the pair is $\mu_{\text{pair}} = \frac{1}{2}$ and that of the third body relative to the pair is $\mu_{\text{free}} = \frac{2}{3}$. Hence the conserved total angular momentum about the common center of mass is
+\begin{equation}\label{eq:Ltot}
+L_{\text{tot}} = \frac{1}{2} L + \frac{2}{3} M = \text{const.}
+\end{equation}
+Combining~\eqref{eq:Ltot} with Lemma~\ref{lem:drift}'s bound $\norm{L(t) - L(T)} \le R J$ yields an immediate all-future-time drift bound for the escaping body's angular momentum:
+\begin{equation}\label{eq:M_drift}
+\abs{M_z(t) - M_z(T)} \le \norm{M(t) - M(T)} = \frac{3}{4} \norm{L(t) - L(T)} \le \frac{3}{4} R J, \qquad \forall\, t \ge T.
+\end{equation}
+
+\subsection{Certified all-future-time \texorpdfstring{\code{SWAP}}{SWAP} and conservation non-triviality}\label{sec:swap_thm}
+
+In \code{grav-swap-r1} (\code{write.json}), the unit-mass pair starts at separation $1$ with speed $741455/2^{20}$ as before, and the flying body starts at distance $6.1$ with speed $1.36$ (bit $0$ given, bit $1$ its mirror image under $(y,v_y)\mapsto(-y,-v_y)$). At $t=14$, we require only the exact pairwise separation condition $D - R/2 > R$ needed by Lemma~\ref{lem:drift} so that the third body remains strictly farther from each body of the pair than the pair can ever separate (the stronger $4\times$ ratio of Section~\ref{sec:xor} failed at $t=14$ for $\text{old}\neq\text{new}$ where $D\approx 12.95$ vs $\sim 13$).
+
+\begin{theorem}[Certified all-future-time encoding-preserving \code{SWAP}]\label{thm:swap}
+For the frozen three-body equal-mass setup (\code{grav-swap-r1}), all four cases $(\text{old},\text{new})\in\{0,1\}^2$, and every initial state within $\ell_\infty$ distance $2^{-26}$ in all $18$ coordinates:
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+  \item at $t=0$, the pair holds bit $\text{old}$ and the incoming body holds bit $\text{new}$ ($\abs{M_z(0)} \in [1.954336, 1.954337]$);
+  \item for \textbf{every time $t \ge 14$}, bodies $0$ and $2$ remain the closest pair and stay bound, body $1$ escapes forever (in all four cases, so body labels carry zero bit information), the pair holds bit $\text{new}$ with $\abs{L_z(t)} \ge 0.88486$, and the escaping body holds bit $\text{old}$ with $\abs{M_z(t)} \ge 0.25209$;
+  \item no two bodies ever collide.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Certified intervals across the three autonomous three-body equal-mass primitives (dual-ISA bit-identical): finite-window autonomous write ($t=107/8\pm 2^{-10}$, $r=2^{-25}$), all-future-time \code{XOR} readout ($\forall t\ge 107/8$, $r=2^{-26}$), and all-future-time encoding-preserving \code{SWAP} ($\forall t\ge 14$, $r=2^{-26}$).}
+\label{tab:write_xor_swap}
+\scriptsize
+\setlength{\tabcolsep}{2.1pt}
+\begin{tabular}{@{}cc cccc ccc ccc@{}}
+\toprule
+ & & \multicolumn{4}{c}{\textbf{Write} ($t=\frac{107}{8}$, $2^{-25}$)} & \multicolumn{3}{c}{\textbf{All-$t$ \code{XOR}} ($t\ge\frac{107}{8}$, $2^{-26}$)} & \multicolumn{3}{c}{\textbf{All-$t$ \code{SWAP}} ($t\ge 14$, $2^{-26}$)} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}
+$\text{old}$ & $\text{new}$ & Free & $L_z$ & $E_{\text{pair}}$ & $E_{\text{third}}$ & $\XOR$ & $e(t)$ & $\abs{L_z(t)}$ & Free & $L_z(t)$ & $M_z(t)$ \\
+\midrule
+$0$ & $0$ & $1$ & $+1.301\pm.022$ & $-1.085\pm.041$ & $.390\pm.027$ & $0$ & $[.134,.379]$ & $[1.279,1.324]$ & $1$ & $[+.885,+1.185]$ & $[+1.957,+2.521]$ \\
+$1$ & $0$ & $0$ & $+1.170\pm.047$ & $-1.125\pm.038$ & $.420\pm.019$ & $1$ & $[.393,.548]$ & $[1.142,1.199]$ & $1$ & $[+1.528,+1.814]$ & $[-.467,-.252]$ \\
+$0$ & $1$ & $0$ & $-1.170\pm.047$ & $-1.125\pm.038$ & $.420\pm.019$ & $1$ & $[.393,.548]$ & $[1.142,1.199]$ & $1$ & $[-1.814,-1.528]$ & $[+.252,+.467]$ \\
+$1$ & $1$ & $1$ & $-1.301\pm.022$ & $-1.085\pm.041$ & $.390\pm.027$ & $0$ & $[.134,.379]$ & $[1.279,1.324]$ & $1$ & $[-1.185,-.885]$ & $[-2.521,-1.957]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:write_xor_swap} and Figure~\ref{fig:xor_swap_bounds} compare the certified all-future-time enclosures for Sections~\ref{sec:write_xor} and~\ref{sec:swap}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=ax1,
+  width=0.47\textwidth,
+  height=4.7cm,
+  title={\footnotesize (a) All-$t$ \texttt{XOR} readout ($t \ge 107/8$, $r=2^{-26}$)},
+  xlabel={Pair eccentricity $e(t)$ (cut $0.385$)},
+  ylabel={Case $(\text{old},\text{new})$},
+  ytick={0,1,2,3},
+  yticklabels={{$(0,0)$},{$(1,0)$},{$(0,1)$},{$(1,1)$}},
+  xmin=0.08, xmax=0.60,
+  ymin=-0.6, ymax=3.6,
+  xmajorgrids=true,
+  grid style={dashed, gray!35},
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize}
+]
+  \addplot[red!75!black, thick, dashed] coordinates {(0.385,-0.6) (0.385,3.6)};
+  \addplot[blue!75!black, line width=3.2pt, mark=|, mark size=3.5pt] coordinates {(0.134,0) (0.37884,0)};
+  \addplot[teal!70!black, line width=3.2pt, mark=|, mark size=3.5pt] coordinates {(0.39288,1) (0.54819,1)};
+  \addplot[teal!70!black, line width=3.2pt, mark=|, mark size=3.5pt] coordinates {(0.39288,2) (0.54819,2)};
+  \addplot[blue!75!black, line width=3.2pt, mark=|, mark size=3.5pt] coordinates {(0.134,3) (0.37884,3)};
+  \node[font=\tiny, blue!75!black, anchor=west] at (axis cs:0.134,0.34) {$\XOR=0$ ($\le 0.379$)};
+  \node[font=\tiny, teal!70!black, anchor=west] at (axis cs:0.393,1.34) {$\XOR=1$ ($\ge 0.393$)};
+\end{axis}
+\begin{axis}[
+  name=ax2,
+  at={($(ax1.east)+(1.15cm,0)$)},
+  anchor=west,
+  width=0.47\textwidth,
+  height=4.7cm,
+  title={\footnotesize (b) All-$t$ \texttt{SWAP} ($t \ge 14$, $r=2^{-26}$)},
+  xlabel={Angular momentum per reduced mass},
+  ytick={0,1,2,3},
+  yticklabels={{$(0,0)$},{$(1,0)$},{$(0,1)$},{$(1,1)$}},
+  xmin=-2.8, xmax=2.8,
+  ymin=-0.6, ymax=3.6,
+  xmajorgrids=true,
+  grid style={dashed, gray!35},
+  legend style={at={(0.5,-0.33)}, anchor=north, font=\tiny, legend columns=2, draw=black!50},
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize}
+]
+  \addplot[black, thick, dashed, forget plot] coordinates {(0,-0.6) (0,3.6)};
+  \addplot[blue!80!black, line width=2.8pt, mark=|, mark size=3pt] coordinates {(0.88486,0.14) (1.18454,0.14)};
+  \addlegendentry{Pair $L_z(t)$ (bit $\text{new}$)}
+  \addplot[orange!85!black, line width=2.8pt, mark=|, mark size=3pt] coordinates {(1.95724,-0.14) (2.52070,-0.14)};
+  \addlegendentry{Free $M_z(t)$ (bit $\text{old}$)}
+  \addplot[blue!80!black, line width=2.8pt, mark=|, mark size=3pt, forget plot] coordinates {(1.52765,1.14) (1.81392,1.14)};
+  \addplot[orange!85!black, line width=2.8pt, mark=|, mark size=3pt, forget plot] coordinates {(-0.46674,0.86) (-0.25209,0.86)};
+  \addplot[blue!80!black, line width=2.8pt, mark=|, mark size=3pt, forget plot] coordinates {(-1.81392,2.14) (-1.52765,2.14)};
+  \addplot[orange!85!black, line width=2.8pt, mark=|, mark size=3pt, forget plot] coordinates {(0.25209,1.86) (0.46674,1.86)};
+  \addplot[blue!80!black, line width=2.8pt, mark=|, mark size=3pt, forget plot] coordinates {(-1.18454,3.14) (-0.88486,3.14)};
+  \addplot[orange!85!black, line width=2.8pt, mark=|, mark size=3pt, forget plot] coordinates {(-2.52070,2.86) (-1.95724,2.86)};
+\end{axis}
+\end{tikzpicture}
+\caption{Certified all-future-time intervals at $\ell_\infty$ ball radius $2^{-26}$: (a) pair eccentricity $e(t)$ for all $t \ge 107/8$ in Section~\ref{sec:xor}, separating $\text{old}\XOR\text{new}=0$ ($\le 0.379$) from $\text{old}\XOR\text{new}=1$ ($\ge 0.393$) across the cut $0.385$; (b) pair $L_z(t)$ and escaping-body $M_z(t)$ for all $t \ge 14$ in Section~\ref{sec:swap}, realizing $(\text{old},\text{new})\mapsto(\text{new},\text{old})$ with strict zero clearance ($\abs{L_z}\ge 0.885$, $\abs{M_z}\ge 0.252$).}
+\label{fig:xor_swap_bounds}
+\end{figure}
+
+\textbf{Non-triviality relative to angular-momentum conservation.} By~\eqref{eq:Ltot}, if $\abs{M_z(0)} < \frac{3}{4}\abs{L_z(0)} \approx 1.061$, then $L_{\text{tot},z}$ inherits the sign of $\text{old}$, so \emph{any} write that flips the pair to sign $\text{new} \neq \text{old}$ automatically forces $M_z$ to carry sign $\text{old}$. Indeed, the earlier write of Section~\ref{sec:write} had $\abs{M_z(0)} \approx 0.20 < 1.061$ and thus satisfied this sign swap trivially by conservation. In Theorem~\ref{thm:swap}, by contrast, $\abs{M_z(0)} \approx 1.954 > 1.061$, so $L_{\text{tot},z}$ carries the sign of $\text{new}$; conservation alone does \emph{not} force $M_z$ to flip to $\text{old}$ when $\text{old}\neq\text{new}$. Without gravity, other bodies are closest at $t=14$, no pair is bound, and the free body's bit is wrong whenever $\text{old}=\text{new}$.
+
+\textbf{Controls, non-standardization, and uncertified robustness sweeps.} Calibration confirms conservation of $E$, $L$, and $\frac{1}{2}L + \frac{2}{3}M$ (width $4.34\times 10^{-5}$), and strict corner inclusion at $t=14$ (shares $0.8816, 0.8815$). All $20/20$ fail-closed negative controls ($9$ prover controls + $11$ \code{SWAP} controls: identity, copy, free body showing \code{XOR} or $\neg\text{old}$, zero gravity, halved masses, arrival $50$ units late, one-sided mirror, premature readout, lemma during infall, pre-swapped inputs) are refused identically on both ISAs. At $r=2^{-24}$, cases $0$ and $3$ fail by enclosure width. Importantly, identical encoding is necessary but \emph{not} sufficient for chaining: after the exchange the pair has $(a,e) \in \{(0.89, 0.63),\, (1.41, 0.09)\}$ plus bit-dependent recoil, and the free body departs in four distinct directions. In uncertified \code{binary64} sweeps (\code{phase.cpp}), shifting arrival time along the incoming line across $1440$ phases within half a turn yields the exact \code{SWAP} for both old bits in $51\%$ of phases (vs $19\%$ for Section~\ref{sec:write}), and $48\%$ across $4000$ random pairs (with $14\%$, $11\%$, and $11\%$ undecided close passages/long resonances up to $t=940$ conservatively counted as failures).
+
+\section{Autonomous four-body \texorpdfstring{\code{NOR}}{NOR} gate driving a binary-exchange write}\label{sec:gatewrite}
+
+Our flagship four-body primitive joins the two capabilities certified separately in Sections~\ref{sec:adder} and~\ref{sec:write}: two incoming bodies compute a functionally complete two-input Boolean gate ($\NOR$) by gravitational scattering, and the output-bearing body then flies on to write $\NOR(a,b)$ autonomously into a bound pair in one uninterrupted motion.
+
+\subsection{Setup and certified two-stage theorem}\label{sec:gatewrite_thm}
+
+Set $N=4$, $G=1$, and $m_0 = m_1 = m_2 = m_3 = 1$, with zero kicks after $t=0$. Bodies $0$ and $1$ start as the same nearly circular unit-mass pair at separation $1$ holding $\text{old}\in\{0,1\}$. Bodies $P$ (index $2$) and $Q$ (index $3$) start separated from the pair (\code{gate.json}: $288$ signed apparatus bits over $2^{20}$ plus $t_{\text{gate}} = 11/4$, $t_{\text{read}} = 19$, and cut $y_* = 39/128 \approx 0.30469$). Input bit $a \in \{0,1\}$ adds a velocity kick of magnitude $0.040$ solely to $P$ at $t=0$; input bit $b \in \{0,1\}$ adds a velocity kick of magnitude $0.351$ solely to $Q$ at $t=0$. Case index is $h = a + 2b + 4\,\text{old} \in \{0,\dots,7\}$.
+
+\begin{theorem}[Certified four-body \code{NOR} gate driving an autonomous write]\label{thm:gatewrite}
+For the frozen four-body equal-mass configuration (\code{gate.json}), all eight cases $(a,b,\text{old})\in\{0,1\}^3$, and every initial state within $\ell_\infty$ distance $2^{-28}$ in all $24$ coordinates:
+\begin{enumerate}[leftmargin=1.6em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Gate stage ($t = 11/4$):} $P$ and $Q$ move apart, both lie strictly farther than distance $2$ from each body of the pair ($\min d^2 \ge 6.968 > 4$), and $q_{P,y}(11/4) < 39/128$ if and only if $\NOR(a,b)=1$, with smallest certified threshold margin $0.02411$ (case $h=6$) and enclosure radii $\le 2.72\times 10^{-8}$.
+  \item \textbf{Write stage ($t \in [19 - 1/1024,\, 19 + 1/1024]$):} the closest two of the four bodies are $P$ and one original body of the pair; their two-body Kepler energy is strictly negative ($E_{\text{pair}} \in [-1.296, -0.223]$ across the full ball); their relative angular momentum $L_z$ is negative (clockwise, bit $1$) iff $\NOR(a,b)=1$ and positive (counter-clockwise, bit $0$) iff $\NOR(a,b)=0$; and the remaining two bodies lie more than four times farther from the pair's center than the pair separation, recede from it, and are instantaneously two-body unbound both from the pair (counting all four masses: $\frac{1}{2}V^2 - 4/D > 0$) and from each other ($E_{\text{others}} > 0$).
+  \item \textbf{Collision freedom:} no two bodies collide on $[0, 19 + 1/1024]$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:gatewrite8} reports the exact certified gate-stage and write-stage enclosures for all $8$ cases, and Figure~\ref{fig:gatewrite} displays both stages side by side.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete certified eight-case readout for the four-body \code{NOR}-into-write trajectory at $r=2^{-28}$ across all $24$ coordinates (dual-ISA bit-identical receipts). Gate stage is evaluated at $t_{\text{gate}} = 11/4$ ($y_* = 39/128 \approx 0.30469$; radii $\le 2.72\times 10^{-8}$); write stage is evaluated throughout $19 \pm 1/1024$.}
+\label{tab:gatewrite8}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}cccc cc c rrrr r@{}}
+\toprule
+ & & & & \multicolumn{2}{c}{\textbf{Gate} ($t=11/4$)} & \multicolumn{5}{c}{\textbf{Write} ($t = 19 \pm 1/1024$)} & \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-11}
+$h$ & $(a,b,\text{old})$ & $\NOR$ & Steps & $y_P$ & Margin & Pair & $L_z$ & $E_{\text{pair}}$ & $d_{\text{pair}}^2$ & $E_{\text{others}}$ & $\min d^2_{\text{gate}}$ \\
+\midrule
+$0$ & $(0,0,0)$ & $1$ & $1026$ & $0.2778$ & $0.0269$ & $(0,P)$ & $-1.558\pm.017$ & $-0.478\pm.020$ & $1.851$ & $1.708$ & $7.440$ \\
+$1$ & $(1,0,0)$ & $0$ & $1129$ & $0.3996$ & $0.0949$ & $(1,P)$ & $+1.627\pm.010$ & $-0.602\pm.003$ & $5.614$ & $3.936$ & $6.969$ \\
+$2$ & $(0,1,0)$ & $0$ & $831$  & $0.3293$ & $0.0246$ & $(1,P)$ & $+1.675\pm.004$ & $-0.340\pm.001$ & $22.215$ & $4.296$ & $7.529$ \\
+$3$ & $(1,1,0)$ & $0$ & $2067$ & $0.4430$ & $0.1383$ & $(1,P)$ & $+1.303\pm.061$ & $-1.172\pm.124$ & $0.635$ & $5.368$ & $7.117$ \\
+$4$ & $(0,0,1)$ & $1$ & $968$  & $0.2771$ & $0.0276$ & $(1,P)$ & $-1.373\pm.049$ & $-0.442\pm.219$ & $0.295$ & $0.723$ & $7.798$ \\
+$5$ & $(1,0,1)$ & $0$ & $1208$ & $0.3990$ & $0.0943$ & $(0,P)$ & $+1.016\pm.014$ & $-0.673\pm.007$ & $3.605$ & $3.751$ & $7.495$ \\
+$6$ & $(0,1,1)$ & $0$ & $1161$ & $0.3288$ & $0.0241$ & $(0,P)$ & $+0.957\pm.012$ & $-0.489\pm.006$ & $4.798$ & $4.562$ & $7.925$ \\
+$7$ & $(1,1,1)$ & $0$ & $1544$ & $0.4426$ & $0.1379$ & $(0,P)$ & $+1.486\pm.016$ & $-0.805\pm.009$ & $2.666$ & $4.195$ & $7.670$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=gw1,
+  width=0.46\textwidth,
+  height=4.8cm,
+  title={\footnotesize (a) Gate stage at $t = 11/4$ (cut $y_* = 39/128$)},
+  xlabel={Case $h = a + 2b + 4\,\text{old}$},
+  ylabel={$y_P(11/4)$},
+  xtick={0,1,2,3,4,5,6,7},
+  xmin=-0.5, xmax=7.5,
+  ymin=0.24, ymax=0.47,
+  ymajorgrids=true,
+  grid style={dashed, gray!35},
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize}
+]
+  \addplot[red!75!black, thick, dashed, domain=-0.5:7.5] {0.3046875};
+  \addplot[only marks, mark=*, mark size=2.3pt, orange!85!black] coordinates {
+    (0,0.2778) (4,0.2771)
+  };
+  \addplot[only marks, mark=square*, mark size=2.1pt, blue!80!black] coordinates {
+    (1,0.3996) (2,0.3293) (3,0.4430) (5,0.3990) (6,0.3288) (7,0.4426)
+  };
+  \node[font=\tiny, red!75!black, anchor=south] at (axis cs:3.9,0.308) {$y_* = 39/128$};
+  \node[font=\tiny, orange!80!black, anchor=north west] at (axis cs:0.15,0.273) {$\NOR=1$};
+  \node[font=\tiny, blue!80!black, anchor=south west] at (axis cs:1.05,0.418) {$\NOR=0$};
+\end{axis}
+\begin{axis}[
+  name=gw2,
+  at={($(gw1.east)+(1.25cm,0)$)},
+  anchor=west,
+  width=0.46\textwidth,
+  height=4.8cm,
+  title={\footnotesize (b) Write stage at $t = 19 \pm 1/1024$},
+  xlabel={Case $h = a + 2b + 4\,\text{old}$},
+  ylabel={Pair $L_z$ enclosure},
+  xtick={0,1,2,3,4,5,6,7},
+  xmin=-0.5, xmax=7.5,
+  ymin=-1.85, ymax=1.95,
+  ymajorgrids=true,
+  grid style={dashed, gray!35},
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize}
+]
+  \addplot[black, thick, dashed, domain=-0.5:7.5] {0};
+  \addplot[only marks, mark=*, mark size=2.2pt, orange!85!black, error bars/.cd, y dir=both, y explicit] coordinates {
+    (0,-1.558) +- (0,0.017)
+    (4,-1.373) +- (0,0.049)
+  };
+  \addplot[only marks, mark=square*, mark size=2.0pt, blue!80!black, error bars/.cd, y dir=both, y explicit] coordinates {
+    (1,1.627) +- (0,0.010)
+    (2,1.675) +- (0,0.004)
+    (3,1.303) +- (0,0.061)
+    (5,1.016) +- (0,0.014)
+    (6,0.957) +- (0,0.012)
+    (7,1.486) +- (0,0.016)
+  };
+  \node[font=\tiny, orange!80!black, anchor=south west] at (axis cs:0.45,-1.65) {$\NOR=1$ (CW)};
+  \node[font=\tiny, blue!80!black, anchor=south] at (axis cs:4.5,0.22) {$\NOR=0$ (CCW)};
+\end{axis}
+\end{tikzpicture}
+\caption{Two-stage certification of the four-body \code{NOR}-driven write (Theorem~\ref{thm:gatewrite}, $r=2^{-28}$): (a) gate output $y_P(11/4)$ separated across $y_*=39/128$ while $P$ and $Q$ are $>2$ units from the pair; (b) pair $L_z$ enclosures at $t = 19\pm 1/1024$ showing autonomous capture of $\NOR(a,b)$ across both initial pair bits $\text{old}\in\{0,1\}$.}
+\label{fig:gatewrite}
+\end{figure}
+
+\subsection{Anti-lookup evidence, \texorpdfstring{\code{binary64}}{binary64} ablations, and explicit scope limits}\label{sec:gatewrite_limits}
+
+Because the fixed apparatus parameters comprise $288$ signed bits over $2^{20}$ against an $8$-case truth table, bit-counting cannot rule out a fitted chaotic lookup table---and indeed an unconstrained search found such fitted tables within $25\text{ s}$. We therefore keep the \emph{certified facts} and the \emph{uncertified \code{binary64} ablations} strictly separated:
+
+\textbf{Certified anti-lookup evidence.} (1) Each input acts solely on its own body by an independent kick; (2) $P$ and only $P$ joins the pair in all $8/8$ cases; (3) the $\NOR(a,b)$ bit is already linearly readable in $y_P$ at $t=11/4$ while both $P$ and $Q$ are separated by $>2$ from every pair body; and (4) all $29/29$ fail-closed negative controls are refused for their exact stated reasons on both ISAs ($9$ prover/port controls + $20$ gate-and-write controls, including disconnected $a$ or $b$, massless $Q$, zero gravity, $\mathrm{NAND}/\neg a/\neg b$ targets, shifted cuts, premature/late gate and write readings, and four synthetic single-fault states at $t=19$ testing return, insufficient escape speed, mutual binding of the two non-pair bodies, and closer non-pair bodies, alongside acceptance of the fault-free synthetic state).
+
+\textbf{Uncertified \code{binary64} ablations (\code{alone.cpp}).} To test whether $P$ truly carries the output into the write rather than relying on $Q$ to steer the pair later: (i) removing gravitational attraction between $P$ and $Q$ gives $y_P(11/4) = 0.838$ identically for $b=0$ and $b=1$ ($a=0$), confirming $b$ reaches $P$ via $P$--$Q$ gravity; (ii) deleting $Q$ instantaneously at $t=11/4$ (\code{alone.cpp}) leaves $P$ alone writing the correct bit and binding in all $8/8$ cases at $t\in\{28, 80, 400\}$, though at $t=19$ the $4\times$ distance ratio holds in only $4/8$ cases (all $8$ have the right sense and binding), demonstrating transparently that $Q$'s residual pull after $t=11/4$ still helps tighten those pairs by $t=19$; (iii) convex mixtures of the three $\NOR=0$ states of $P$ (with $Q$ removed at $11/4$) write bit $0$ correctly in $398/400$ trials at $t=28$ and $400/400$ at $t=400$. In \code{binary64}, random corners survive up to $2^{-14}$ at $t=19$ and $2^{-12}$ at $t=22$.
+
+\textbf{Prover-reach diagnosis and honest limits.} At $r=2^{-26}$, $7/8$ cases pass on both ISAs while case $h=3$ ($(1,1,0)$) is refused by enclosure growth---not from a close passage (the new pair is nearly circular, $a\approx 0.85, e\approx 0.07$, $\min d \ge 0.79$ after $t=10$), but because the prover's error term grows $4$--$5\times$ per unit time across more than three revolutions. Five core limitations remain:
+\begin{enumerate}[leftmargin=1.6em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Unstandardized outputs and non-composability:} $P$ exits the gate in four distinct phase-space states (three distinct states for $\NOR=0$); nothing restores or standardizes them, and no longer chain is shown.
+  \item \textbf{Threshold character of $\NOR$:} $P$'s state at $t=11/4$ is nearly affine in $(a,b)$ (with the $b$ component delivered gravitationally), and the sharp binary decision occurs during the exchange with the pair rather than in the $P$--$Q$ encounter.
+  \item \textbf{Finite-time two-body unboundness only:} Unlike Theorems~\ref{thm:xor} and~\ref{thm:swap}, Theorem~\ref{thm:gatewrite} certifies instantaneous two-body energies at $t=19$, \emph{not} all-future-time four-body escape.
+  \item \textbf{No erasure, phase-tuned, single-use:} The old bit persists in the staying body's label and the final orbit shape; the setup is tuned to the initial binary phase; bodies fly apart after one use; mass errors are excluded.
+  \item \textbf{No precision-loss scaling law:} Comparing uncertified corner tolerances ($2^{-9}$ for Section~\ref{sec:write} vs $2^{-14}$ here) across two search-found geometries yields no general depth-precision law.
+\end{enumerate}
+
+\section{Companion remark: multi-alphabet three-body symbolic-orbit storage}\label{sec:alphabets}
+
+To contrast finite-radius dynamical logic with high-density trajectory encoding, we briefly record a companion three-body equal-mass storage study (\code{grav-message-alphabets-r2}) in the symmetric Sitnikov--Alekseev--Moser geometry~\cite{Alekseev1981,Moser2001}. Bodies $1$ and $2$ move symmetrically about the axis of body $3$; each symbol $n \in A$ counts the number of local distance minima of bodies $1$ and $2$ between consecutive midplane crossings of body $3$. Fixing a four-parameter template $(v_x,v_y,z_0,v_z)$ ($81$ signed bits) that depends only on reference angular momentum $L^2$, the entire $88$-bit ASCII string ``\texttt{HELLO WORLD}'' is encoded in the binary digits of a single coordinate $x$ via a pre-selected prefix tree preceded by the fixed preamble $(2,2,2)$.
+
+\begin{table}[htbp]
+\centering
+\caption{Multi-alphabet three-body symbolic-orbit storage of the $88$-bit ASCII string ``\texttt{HELLO WORLD}'' ($N=3$, $m_i=1$, $G=1$). Certified balls are verified in Euclidean norm across all $12$ relative coordinates on \code{x86\_64} by an independent step-by-step checker ($220$-bit derivative) sharing no code with the interval engine, with $14/14$ fail-closed controls per message.}
+\label{tab:alphabets}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l c c c c c c c@{}}
+\toprule
+\textbf{Alphabet} $A$ & $L^2_{\text{ref}}$ & \textbf{Symbols} & \textbf{Time} & \textbf{Certified ball} & \textbf{Break dist.\ (eng.)} & \textbf{Digits of $x$} & \textbf{Bits / digit} \\
+\midrule
+$\{2,3\}$ (binary ref.) & $0.20$ & --- & $734.5$ & $2^{-424}$ & $2^{-406}$ (proved) & --- & --- \\
+$\{2,3,4\}$ & $0.20$ & $58$ & $534.6$ & $2^{-301}$ & $2^{-282}$ & $301$ & $0.292$ \\
+$\{2,\dots,9\}$ & $0.12$ & $32$ & $430.8$ & $2^{-232}$ & $2^{-202}$ & $231$ & $0.381$ \\
+$\{2,\dots,25\}$ & $0.12$ & $25$ & $401.0$ & $2^{-193}$ & $2^{-164}$ & $193$ & $0.456$ \\
+\midrule
+Direct storage & --- & --- & --- & --- & --- & $88$ & $1.000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:alphabets} summarizes the certified Euclidean balls in $12$ relative coordinates, verified on \code{x86\_64} across $8/8$ trajectory stretches per orbit ($8665$, $9269$, and $9080$ steps respectively) by an independent step-by-step checker sharing zero code with the interval engine (upgraded from $120$-bit to $220$-bit derivative precision to prevent checker rounding overflow on $\{2,\dots,25\}$). Relative to a reference binary $\{2,3\}$ orbit proved to lose the message at $2^{-406}$, the larger-alphabet balls are wider by factors of at least $2^{105}$, $2^{174}$, and $2^{213}$ (comparing single orbits, not optimal alphabets). Expanding the alphabet reduces wasted initial-condition measure between symbol windows, matching the Moran--Bowen--McMillan rate equation $\sum_{n\in A} 2^{-s c_n} = 1$~\cite{Moran1946,Bowen1979,McMillan1956} in uncertified \code{binary64} scans ($s = 0.213, 0.320, 0.459$--$0.463$ vs measured $0.212, 0.321, 0.459$--$0.462$ for $\{2,3\}$, $\{2,3,4\}$, and $\{2,\dots,9\}$). Crucially, \emph{gravity creates no information}: storing $88$ bits directly into $x$ uses $88$ digits rather than $193$, but demands a $2^{-88}$-accurate readout, whereas the chaotic orbit trades extra initial digits for macroscopic passage counts~\cite{VasilievPavlov2017}. Unlike Sections~\ref{sec:adder}--\ref{sec:gatewrite}, this companion suite is verified on \code{x86\_64} only (with independent zero-shared-code checking and $14/14$ controls per orbit plus $5$--$6$ join controls) rather than dual-ISA, and encoding does not yet converge for every random $88$-bit message.
+
+\section{Consolidated verification audit, limitations, and open problems}\label{sec:conclusion}
+
+Across the six dual-ISA interval-ODE constructions (Sections~\ref{sec:adder}--\ref{sec:gatewrite}), every positive case ($16 + 8 + 4 + 4 + 4 + 8 = 44$ certified trajectory ensembles) and all $114/114$ cleanly specified fail-closed negative controls ($16 + 14 + 20 + 15 + 20 + 29$) reproduce bit-identically across \code{x86\_64} and \code{aarch64}, complemented by $1$ transparently disclosed no-verdict storage test (quarter-strength flip), $242/242$ audited pure-\code{Init} Lean~4.37.0 theorems ($20/20$ semantic mutants rejected, dual-mode \code{leanchecker} PASS) for the algebraic core of Lemma~\ref{lem:drift}, and $42/42$ single-ISA independent-checker controls for the companion multi-alphabet orbits.
+
+\paragraph{Consolidated limitations.} Every certified radius ($2^{-30}$ to $2^{-16}$) is a conservative lower bound of the order-$20$ zonotope prover rather than the physical tolerance edge. All constructions assume exact dyadic masses ($m_i \in 2^{-40}\Z_{>0}$), exclude mass perturbations, require tuned initial binary phase, and operate as one-use scattering trajectories without signal restoration or phase-space contraction~\cite{Aharonov1996}. General arbitrary-depth composability is not established: the \code{SWAP} outputs leave in four unstandardized geometries and directions, and the \code{NOR} gate's carrier $P$ exits in three distinct $\NOR=0$ states. Finally, the Lean~4 companion isolates five real-analysis/ODE hypotheses (H1)--(H5) outside its ordered-field kernel, and Theorem~\ref{thm:gatewrite} certifies finite-time ($t=19$) two-body unboundness rather than permanent four-body escape.
+
+\paragraph{Open problems.} Four concrete next steps follow directly from these certified baselines:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Complete analytic formalization of Lemma~\ref{lem:drift}:} discharge hypotheses (H1)--(H5) in a real-analysis/ODE formal library so that the finite-time-to-all-future-time bridge in Theorems~\ref{thm:xor} and~\ref{thm:swap} is mechanized end-to-end.
+  \item \textbf{Four-body permanent escape criterion:} extend Lemma~\ref{lem:drift} to one bound pair plus two escaping bodies (doubly hyperbolic--elliptic escape) so that Theorem~\ref{thm:gatewrite}'s write stage holds for all $t \ge 19$.
+  \item \textbf{Sequential two-write and gate-chain primitives:} construct and certify two autonomous binary-exchange writes in series on the same pair (accounting for bit-dependent recoil, eccentricity, and phase), or a two-stage gravitational circuit whose outputs feed a second certified encounter.
+  \item \textbf{Physical signal standardization:} identify minimal conservative or ancilla-assisted scattering mechanisms that contract the spread among distinct logic-$0$ carrier trajectories without sacrificing open-ball certification radius.
+\end{enumerate}
+
+\appendix
+\section{Exact dyadic apparatus parameters and fail-closed control matrix}\label{app:params}
+
+To enable direct independent reproduction from this manuscript without external parameter lookups, Table~\ref{tab:exact_dyadic} transcribes the exact dyadic rational initial states and velocity kicks (over common denominator $2^{20} = 1{,}048{,}576$) for the three autonomous equal-mass scattering constructions of Sections~\ref{sec:write}, \ref{sec:swap}, and~\ref{sec:gatewrite}. In all three systems, bodies $0$ and $1$ start at $(\mp \frac{1}{2}, 0, 0)$ with velocities $(0, \mp v_{\text{pair}}, 0)$ for $\text{old}=0$ (counter-clockwise) and $(0, \pm v_{\text{pair}}, 0)$ for $\text{old}=1$ (clockwise), where $v_{\text{pair}} = 741455/2^{20}$, and all $z$-coordinates and $v_z$-components vanish at $t=0$. Table~\ref{tab:nc_matrix} consolidates the complete fail-closed negative-control inventory across all six dual-ISA interval-ODE suites, the pure-\code{Init} Lean~4.37.0 algebraic companion, and the single-ISA multi-alphabet symbolic-orbit suite.
+
+\begin{table}[H]
+\centering
+\caption{Exact dyadic rational initial parameters ($G=1$, unit masses, denominator $2^{20}=1{,}048{,}576$) for the autonomous binary-exchange write (Section~\ref{sec:write}), encoding-preserving \code{SWAP} (Section~\ref{sec:swap}), and four-body \code{NOR}-driven write (Section~\ref{sec:gatewrite}). For the three-body setups, the opposite incoming bit reflects $(y, v_y)\mapsto(-y,-v_y)$.}
+\label{tab:exact_dyadic}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{Y P{2.65cm} r r r r}
+\toprule
+\textbf{System} & \textbf{Body / Kick} & $x\cdot 2^{20}$ & $y\cdot 2^{20}$ & $v_x\cdot 2^{20}$ & $v_y\cdot 2^{20}$ \\
+\midrule
+All three systems & Pair $(0,1)$, $\text{old}=0$ & $\mp 524288$ & $0$ & $0$ & $\mp 741455$ \\
+\midrule
+Autonomous write & Writer $2$ ($\text{new}=1$) & $-6652278$ & $+1151243$ & $+1308305$ & $-193989$ \\
+($t_{\text{read}} = 107/8$) & Mirror ($\text{new}=0$) & $-6652278$ & $-1151243$ & $+1308305$ & $+193989$ \\
+\midrule
+Reversible \code{SWAP} & Flying $2$ ($\text{new}=0$) & $-4445845$ & $-4623145$ & $+1205150$ & $+769880$ \\
+($t_{\text{read}} = 14$) & Mirror ($\text{new}=1$) & $-4445845$ & $+4623145$ & $+1205150$ & $-769880$ \\
+\midrule
+Four-body \code{NOR}-write & Carrier $P$ ($a=0$) & $+9223587$ & $+423688$ & $-2065181$ & $+173103$ \\
+($t_{\text{gate}} = 11/4$, & Partner $Q$ ($b=0$) & $+4612499$ & $-3968907$ & $+427207$ & $+1774783$ \\
+$t_{\text{read}} = 19$, & Kick $\Delta v_P$ ($a=1$) & --- & --- & $-22283$ & $+34936$ \\
+$y_* = 39/128$) & Kick $\Delta v_Q$ ($b=1$) & --- & --- & $+350005$ & $+113501$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Consolidated fail-closed negative-control and mutation audit across all certified suites. Every listed negative control is required to fail for its exact designated error code (enclosure blowup without target refusal does not count, as explicitly separated for the quarter-strength storage flip).}
+\label{tab:nc_matrix}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{P{3.1cm} c c Y}
+\toprule
+\textbf{Suite} & \textbf{Refused} & \textbf{ISA scope} & \textbf{Control categories verified fail-closed} \\
+\midrule
+Two-bit adder (Sec.~\ref{sec:adder}) & $16/16$ & Dual-ISA & $6$ prover/ball/dyadic/disc guards; $2$ port/retune guards; $4$ disconnected inputs; zero gravity, halved mass, carryless sum, swapped bits. \\
+Controlled storage (Sec.~\ref{sec:storage}) & $14/14^{\dagger}$ & Dual-ISA & $8$ prover/causality/coincidence guards; zero gravity, wrong bit, omitted/inverted flips, double-mass misread ($2^{-44}$), half-flip collision ($t=11.893$). $^{\dagger}$Plus $1$ transparent \emph{no-verdict} quarter-flip test. \\
+Autonomous write (Sec.~\ref{sec:write}) & $20/20$ & Dual-ISA & $9$ prover/port/kick guards; $11$ physics guards (zero gravity $\to$ \code{pair\_not\_bound}, writer $64$ away, halved masses, phase shift, premature read, wrong bit/label claims). \\
+All-$t$ \code{XOR} readout (Sec.~\ref{sec:xor}) & $15/15$ & Dual-ISA & $100\times$ tighter drift bound, $\mathrm{XNOR}$, $e$ encoding $\text{old}/\text{new}$, $4$ shifted cuts, zero gravity, halved mass, late writer, early read, infall lemma, retune, added kick. \\
+Reversible \code{SWAP} (Sec.~\ref{sec:swap}) & $20/20$ & Dual-ISA & $9$ prover/port/kick guards; $11$ \code{SWAP} guards (identity, copy, \code{XOR}, $\neg\text{old}$, zero gravity, halved mass, $+50$ delay, half-mirror, early read, infall lemma, pre-swapped inputs). \\
+\code{NOR}-driven write (Sec.~\ref{sec:gatewrite}) & $29/29$ & Dual-ISA & $9$ prover/port/kick guards; $16$ gate/write physics and logic guards ($a/b$ off, massless $Q$, zero gravity, $\mathrm{NAND}/\neg a/\neg b$, cuts, timing); $4$ synthetic single-fault states + $1$ clean state accepted. \\
+\midrule
+Lean~4.37.0 drift algebra (Sec.~\ref{sec:drift_lemma}) & $20/20$ + $12$ & \code{x86\_64} & $20/20$ single-point semantic Lean mutants fail compilation; $12$ explicit \code{Control.lean} boundary refutation theorems + $2$ concrete $\Q$ instantiations. \\
+Multi-alphabet orbits (Sec.~\ref{sec:alphabets}) & $42/42$ + joins & \code{x86\_64} & $14/14$ altered start/ball/template/trace/symbol controls refused per message ($3$ orbits) plus $5$--$6$ altered stretch-join controls refused. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+{\small
+\bibliographystyle{plainnat}
+\bibliography{references}
+}
+
+\end{document}

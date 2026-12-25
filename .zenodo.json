@@ -1,0 +1,25 @@
+{
+  "title": "Rigorously Certified Logic, Storage, SWAP, and NOR-Driven Binary-Exchange Writes in Equal-Mass Newtonian Four-Body Dynamics",
+  "description": "Version 1.0.0. Full 18-page scientific manuscript certifying six finite-radius dynamical primitives for digital logic, storage, reversible state exchange, and gate-driven writing in the classical Newtonian N-body problem (G = 1, N in {3, 4, 5}) without hard-wall collisions or phase-space contraction, verified bit-identically across x86_64 and aarch64 using a 128-bit outward-rounded order-20 Taylor/zonotope interval-ODE prover across 114 fail-closed negative controls: (1) a 4-body equal-mass 2-bit ripple-carry adder (16/16 inputs, 48/48 bits, ball radius 2^-16); (2) a 5-body causal controlled storage cell with three mass-2^-14 probes and two external kicks (8/8 histories, ball radius 2^-30, plus 1 disclosed no-verdict quarter-strength flip test); (3) a controller-free 3-body equal-mass binary-exchange write (4/4 histories, ball radius 2^-25); (4) an all-future-time (t >= 107/8) orbital old XOR new readout at radius 2^-26 via an analytic slow-drift lemma whose ordered-field algebra and bootstrap closure (242 public theorems, 20/20 semantic mutants rejected) are mechanized in zero-dependency pure-Init Lean 4.37.0 with five real-analysis/ODE hypotheses isolated explicitly; (5) an all-future-time (t >= 14) encoding-preserving reversible SWAP (old, new) -> (new, old) at radius 2^-26 not forced by angular-momentum conservation; and (6) a controller-free 4-body equal-mass NOR gate at t = 11/4 autonomously writing NOR(a, b) into a bound pair by t = 19 (8/8 cases, ball radius 2^-28, instantaneous two-body unboundness at t = 19, 29/29 negative controls). Includes a companion remark on multi-alphabet 3-body symbolic-orbit storage of an 88-bit ASCII string over {2,3,4}, {2..9}, and {2..25} certified on x86_64 by a zero-shared-code independent checker. Explicitly differentiates from Doron-Arad and Mossel (2026, arXiv:2612.22767) and states all scope limits: single-use phase-tuned trajectories, unstandardized NOR outputs, exact dyadic masses, and no general arbitrary-depth composability claim.",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Crick, Keven",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0005-1705-5205"
+    }
+  ],
+  "license": "apache-2.0",
+  "version": "1.0.0",
+  "keywords": [
+    "celestial mechanics",
+    "Newtonian N-body problem",
+    "validated ODE integration",
+    "interval arithmetic",
+    "binary-single exchange",
+    "reversible computation",
+    "gravitational logic",
+    "Lean 4"
+  ]
+}
