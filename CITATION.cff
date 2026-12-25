@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this manuscript or its certified parameters, please cite it as below."
 type: article
 title: "Rigorously Certified Logic, Storage, SWAP, and NOR-Driven Binary-Exchange Writes in Equal-Mass Newtonian Four-Body Dynamics"
-version: 1.0.0
+version: 1.0.1
 date-released: 2026-12-25
-doi: "10.5281/zenodo.25632102"
+doi: "10.5281/zenodo.25632513"
 license: Apache-2.0
 authors:
   - family-names: Crick

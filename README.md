@@ -3,7 +3,7 @@
 # Rigorously Certified Logic, Storage, `SWAP`, and `NOR`-Driven Binary-Exchange Writes in Equal-Mass Newtonian Four-Body Dynamics
 
 - **Author:** Keven Crick (`Independent Researcher`, `kevencrick@icloud.com`, ORCID `0009-0005-1705-5205`)
-- **Version:** `1.0.0` (December 25, 2026) · **DOI:** [`10.5281/zenodo.25632102`](https://doi.org/10.5281/zenodo.25632102) (Concept DOI [`10.5281/zenodo.25632101`](https://doi.org/10.5281/zenodo.25632101)) · **License:** `Apache-2.0`
+- **Version:** `1.0.1` (December 25, 2026) · **DOI:** [`10.5281/zenodo.25632513`](https://doi.org/10.5281/zenodo.25632513) (Concept DOI [`10.5281/zenodo.25632101`](https://doi.org/10.5281/zenodo.25632101)) · **License:** `Apache-2.0`
 - **Contribution Badge:** `Rediscovery + Extension` (autonomous exchange writes, all-future-time `XOR`/`SWAP`, and `NOR`-into-write built on classical binary--single scattering, reversible logic, and Standish--Marchal escape theory); `Original Discovery` (concrete equal-mass open-ball certified trajectories for two-bit ripple-carry addition, causal light-probe storage, and multi-alphabet symbolic-orbit storage); `Formalization + Independent Verification` (pure-`Init` Lean `4.37.0` ordered-field companion to the slow-drift lemma)
 - **Compounding Leverage:** Provides a unified, zero-dependency $128$-bit fixed-point order-$20$ interval-ODE certification framework (reproduced bit-identically across `x86_64` and `aarch64`) together with a machine-checked ordered-field slow-drift lemma, turning finite-time few-body enclosures into permanent all-future-time orbital guarantees.
 
@@ -28,8 +28,15 @@ This manuscript bundle (`main.tex`, `references.bib`, `main.pdf`, `18` pages) ri
 
 ## Contents
 
-- `main.tex` — Standalone LaTeX manuscript source with vector TikZ/`pgfplots` figures and exact dyadic parameter tables.
-- `references.bib` — Complete BibTeX bibliography ($26$ cited primary references with verified DOIs and arXiv IDs).
-- `main.pdf` — Compiled `18`-page manuscript (`0` LaTeX warnings, `0` overfull/underfull boxes, `0` Type-3 fonts, `0` embedded raster images).
-- `.zenodo.json`, `CITATION.cff` — Archival and citation metadata.
-- `SHA256SUMS` — Strict SHA-256 manifest covering all bundle files.
+- `latex/main.tex` — Standalone LaTeX manuscript source with vector TikZ/`pgfplots` figures and exact dyadic parameter tables.
+- `latex/references.bib` — Complete BibTeX bibliography ($26$ cited primary references with verified DOIs and arXiv IDs).
+- `latex/main.pdf` — Compiled `18`-page manuscript (`0` LaTeX warnings, `0` overfull/underfull boxes, `0` Type-3 fonts, `0` embedded raster images).
+- `repro/two-bit-adder/` — Four-body two-bit ripple-carry adder prover (`adder_cap.py`, `nbody_cap.py`, `ports.py`, `adder.json`, `check_float.py`).
+- `repro/controlled-storage/` — Five-body causal controlled storage prover (`mem_cap.py`, `nbody_cap.py`, `apparatus.json`, `check_mem.py`, `controls_more.py`).
+- `repro/autonomous-write/` — Three-body autonomous binary-exchange write prover (`write_cap.py`, `nbody_cap.py`, `setup.py`, `write.json`, `check_float.py`).
+- `repro/xor-readout/` — All-future-time `old XOR new` orbital readout prover (`readout_cap.py`, `write_cap.py`, `nbody_cap.py`, `setup.py`, `write.json`, `check_float.py`).
+- `repro/swap/` — Encoding-preserving reversible gravitational `SWAP` prover (`swap_cap.py`, `readout_cap.py`, `write_cap.py`, `nbody_cap.py`, `setup.py`, `write.json`, `check_float.py`).
+- `repro/gate-write/` — Four-body `NOR` gate driving an autonomous write prover (`gate_cap.py`, `nbody_cap.py`, `setup.py`, `gate.json`, `check_float.py`).
+- `repro/lean-drift-lemma/grav_drift_lemma_lean_src.tar` — Pure-`Init` Lean `4.37.0` ordered-field companion (`GravDriftLemma`, `242` theorems).
+- `repro/verify_all.py` & `repro/SHA256SUMS` — Offline stdlib verifier checking `SHA256SUMS`, isolated startup/port-independence/`no_controller` checks across all `6` primitives, and the Lean archive.
+- `LICENSE`, `.zenodo.json`, `CITATION.cff`, `SHA256SUMS` — Apache-2.0 license, archival/citation metadata, and strict SHA-256 manifest.
